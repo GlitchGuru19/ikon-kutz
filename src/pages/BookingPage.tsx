@@ -1,193 +1,302 @@
 /**
- * Purpose: Runs the complete five-stage customer booking experience using local demo state.
- * Why: The barber needs to review the look and usability of the entire booking journey before any backend is reconnected.
- * Inputs/Props: A serviceId query parameter may preselect a service when a customer comes from the service menu.
- * Output/Returns: A service, date, time, customer-details, and demo-confirmation flow with no network requests.
+ * Purpose: Runs the complete five-stage customer booking experience using Supabase services and local booking state.
+ * Why: Customers should select from the barber's current active services while retaining the existing booking interface.
+ * Inputs/Props: Reads an optional serviceId query parameter and customer selections made throughout the booking flow.
+ * Output/Returns: A service, date, time, customer-details, and demo-confirmation flow.
  */
 
 import { useEffect, useMemo, useState } from "react";
-import type { ChangeEvent, FormEvent, MouseEvent, ReactElement } from "react";
+import type {
+  ChangeEvent,
+  FormEvent,
+  MouseEvent,
+  ReactElement,
+} from "react";
+
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, Scissors } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+
 import {
-  BARBER_SERVICES,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Clock3,
+  Scissors,
+} from "lucide-react";
+
+import { Link, useSearchParams } from "react-router-dom";
+
+import {
   BOOKING_TIME_SLOTS,
   formatBookingDate,
   formatKwacha,
   getDemoBookedTimes,
   getNextSevenDates,
 } from "@/data/demoData";
-import type { BarberService, BookingDateOption } from "@/data/demoData";
+
+import type { BookingDateOption } from "@/data/demoData";
+
+import { useServices } from "@/hooks/useServices";
+import type { Service } from "@/lib/services";
 
 /**
  * Purpose: Names each stage in the booking progress indicator.
- * Why: Visible stage labels help first-time customers understand how much information remains.
+ * Why: Visible stage labels help customers understand their progress.
  * Inputs/Props: No runtime input.
- * Output/Returns: Five labels matching the service, date, time, details, and confirmation stages.
+ * Output/Returns: Five labels matching the booking stages.
  */
-const BOOKING_STEPS = ["Service", "Date", "Time", "Your details", "Done"] as const;
+const BOOKING_STEPS = [
+  "Service",
+  "Date",
+  "Time",
+  "Your details",
+  "Done",
+] as const;
 
 /**
- * Purpose: Displays the booking form and manages the local selection state for all five steps.
- * Why: Keeping the flow in one route preserves the customer's choices while the interface changes between steps.
- * Inputs/Props: Reads an optional `serviceId` from the URL; all other values are selected or typed by the customer.
- * Output/Returns: A responsive booking workspace and a final demo confirmation screen.
+ * Purpose: Displays and manages the five-stage customer booking experience.
+ * Why: A single route preserves customer selections as the booking interface changes.
+ * Inputs/Props: Reads an optional serviceId from the URL.
+ * Output/Returns: A responsive booking interface with a demo confirmation screen.
  */
 export function BookingPage() {
   const [searchParams] = useSearchParams();
+
+  // Reads the service UUID supplied by the services menu.
   const serviceIdFromUrl = searchParams.get("serviceId") ?? "";
 
-  // Creates the next-seven-days options once for this page visit; the selected date can then stay stable across re-renders.
+  // Loads the same active services used by the public services menu.
+  const {
+    services,
+    loading: servicesLoading,
+    error: servicesError,
+  } = useServices();
+
+  // Creates the next-seven-days options once per page visit.
   const dateOptions = useMemo(() => getNextSevenDates(), []);
 
-  // Starts at the service step even when a menu link preselects a service, so the customer can check or change that choice.
-  const [selectedServiceId, setSelectedServiceId] = useState(() => {
-    return BARBER_SERVICES.some((service) => service.id === serviceIdFromUrl) ? serviceIdFromUrl : "";
-  });
-  // Stores which of the five booking stages is currently visible; advancing changes the displayed form content.
+  // Stores the selected service UUID.
+  const [selectedServiceId, setSelectedServiceId] = useState("");
+
+  // Tracks which booking stage is currently displayed.
   const [step, setStep] = useState(1);
-  // Chooses today by default so a customer can move straight to the time options without an unnecessary extra tap.
-  const [selectedDate, setSelectedDate] = useState(dateOptions[0]?.isoDate ?? "");
-  // Remembers the selected time; changing the date clears it because availability differs from one day to another.
+
+  // Selects today by default.
+  const [selectedDate, setSelectedDate] = useState(
+    dateOptions[0]?.isoDate ?? "",
+  );
+
+  // Stores the selected appointment time.
   const [selectedTime, setSelectedTime] = useState("");
-  // Keeps the customer's name in local memory until the demo confirmation is shown.
+
+  // Stores the customer's name.
   const [customerName, setCustomerName] = useState("");
-  // Keeps the customer's phone number in local memory; no API or message is sent in this UI-only iteration.
+
+  // Stores the customer's phone number.
   const [customerPhone, setCustomerPhone] = useState("");
-  // Shows field-level validation only after the customer tries to confirm, avoiding errors before they have typed.
+
+  // Controls when validation messages become visible.
   const [showValidation, setShowValidation] = useState(false);
 
-  // Re-syncs a newly supplied serviceId query parameter, for example when the customer selects another menu item.
+  /**
+   * Purpose: Applies a service ID supplied through the URL.
+   * Why: Customers selecting a service from the menu should see that service preselected.
+   * Inputs/Props: The current serviceId query parameter and loaded service records.
+   * Output/Returns: Updates selectedServiceId when the supplied ID exists.
+   */
   useEffect(() => {
-    const serviceExists = BARBER_SERVICES.some((service) => service.id === serviceIdFromUrl);
+    // Wait until Supabase has finished retrieving the available services.
+    if (servicesLoading) return;
+
+    // Only preselect an ID that belongs to an active service.
+    const serviceExists = services.some(
+      (service) => service.id === serviceIdFromUrl,
+    );
+
     if (serviceExists) {
       setSelectedServiceId(serviceIdFromUrl);
     }
-  }, [serviceIdFromUrl]);
+  }, [serviceIdFromUrl, services, servicesLoading]);
 
-  // Updates the browser tab title to make the booking route easy to recognize when the customer switches apps.
+  // Updates the browser tab title.
   useEffect(() => {
     document.title = "Book an appointment | IkonKutz";
   }, []);
 
-  // Looks up the selected service once; the same object supplies the price, duration, and confirmation details.
-  const selectedService = BARBER_SERVICES.find((service) => service.id === selectedServiceId) ?? null;
-  // Matches the selected date to its offset so the correct sample booked times appear for that day.
-  const selectedDateOption = dateOptions.find((date) => date.isoDate === selectedDate) ?? dateOptions[0];
-  // Stores booked values in a Set so each time-slot button can check its state without filtering the whole array.
+  // Retrieves the complete selected service record from Supabase data.
+  const selectedService =
+    services.find((service) => service.id === selectedServiceId) ?? null;
+
+  // Finds the selected date and its corresponding sample availability offset.
+  const selectedDateOption =
+    dateOptions.find((date) => date.isoDate === selectedDate) ??
+    dateOptions[0];
+
+  // Stores booked times in a Set for efficient availability checks.
   const bookedTimes = useMemo(
-    () => new Set(getDemoBookedTimes(selectedDateOption?.dayOffset ?? 0)),
+    () =>
+      new Set(
+        getDemoBookedTimes(selectedDateOption?.dayOffset ?? 0),
+      ),
     [selectedDateOption?.dayOffset],
   );
 
-  // Normalizes phone input only for validation; the displayed field keeps exactly what the customer typed.
+  // Removes non-digit characters for phone-number validation.
   const normalizedPhone = customerPhone.replace(/\D/g, "");
-  // Derives the name error from the input and the attempted-submit flag so it disappears as soon as the value is valid.
-  const nameIsInvalid = showValidation && customerName.trim().length < 2;
-  // Accepts ordinary local or international phone formats after spaces, plus signs, and brackets are removed.
-  const phoneIsInvalid = showValidation && (normalizedPhone.length < 9 || normalizedPhone.length > 15);
-  // Disables Continue until the current selection step is complete, preventing a tap that would otherwise appear to do nothing.
-  const canAdvance = step === 1 ? Boolean(selectedService) : step === 2 ? Boolean(selectedDate) : step === 3 ? Boolean(selectedTime) : true;
+
+  // Validates the customer's name after they attempt to confirm.
+  const nameIsInvalid =
+    showValidation && customerName.trim().length < 2;
+
+  // Validates the customer's phone number.
+  const phoneIsInvalid =
+    showValidation &&
+    (normalizedPhone.length < 9 || normalizedPhone.length > 15);
+
+  // Determines whether the customer can move forward from the current stage.
+  const canAdvance =
+    step === 1
+      ? Boolean(selectedService)
+      : step === 2
+        ? Boolean(selectedDate)
+        : step === 3
+          ? Boolean(selectedTime)
+          : true;
 
   /**
-   * Purpose: Handles a customer choosing one service from the service stage.
-   * Why: The booking summary and confirmation need the exact service identifier, duration, and price.
-   * Inputs/Props: A React click event from a service choice button; the button value contains the service ID.
-   * Output/Returns: No value; stores the selected service ID.
+   * Purpose: Handles a customer selecting a service.
+   * Why: The selected service supplies the price and duration throughout the booking flow.
+   * Inputs/Props: A click event from a service-selection button.
+   * Output/Returns: Updates the selected service UUID.
    */
-  function handleServiceSelection(event: MouseEvent<HTMLButtonElement>): void {
+  function handleServiceSelection(
+    event: MouseEvent<HTMLButtonElement>,
+  ): void {
     setSelectedServiceId(event.currentTarget.value);
   }
 
   /**
-   * Purpose: Handles a customer choosing one date from the next-seven-days strip.
-   * Why: A time selected for the previous day must not silently carry over to a different date.
-   * Inputs/Props: A React click event from a date choice button; the button value contains the YYYY-MM-DD date.
-   * Output/Returns: No value; stores the new date and clears the previously selected time.
+   * Purpose: Handles a customer selecting a booking date.
+   * Why: A previously selected time must not carry over to another date.
+   * Inputs/Props: A click event containing the selected date.
+   * Output/Returns: Updates the date and clears the selected time.
    */
-  function handleDateSelection(event: MouseEvent<HTMLButtonElement>): void {
+  function handleDateSelection(
+    event: MouseEvent<HTMLButtonElement>,
+  ): void {
     setSelectedDate(event.currentTarget.value);
     setSelectedTime("");
   }
 
   /**
-   * Purpose: Handles a customer choosing an available time slot.
-   * Why: The selected time is part of the booking summary and must be explicit before details are submitted.
-   * Inputs/Props: A React click event from a time button; the button value contains the selected time string.
-   * Output/Returns: No value; stores the selected time.
+   * Purpose: Handles a customer selecting an available appointment time.
+   * Why: The chosen time is required for the booking summary.
+   * Inputs/Props: A click event containing the selected time.
+   * Output/Returns: Updates selectedTime.
    */
-  function handleTimeSelection(event: MouseEvent<HTMLButtonElement>): void {
+  function handleTimeSelection(
+    event: MouseEvent<HTMLButtonElement>,
+  ): void {
     setSelectedTime(event.currentTarget.value);
   }
 
   /**
-   * Purpose: Stores changes made in the customer's name field.
-   * Why: The form needs the name to show who the demo appointment is intended for.
+   * Purpose: Stores changes to the customer's name.
+   * Why: The booking needs to identify the customer.
    * Inputs/Props: A change event from the name input.
-   * Output/Returns: No value; updates customerName with the field's current text.
+   * Output/Returns: Updates customerName.
    */
-  function handleNameChange(event: ChangeEvent<HTMLInputElement>): void {
+  function handleNameChange(
+    event: ChangeEvent<HTMLInputElement>,
+  ): void {
     setCustomerName(event.currentTarget.value);
   }
 
   /**
-   * Purpose: Stores changes made in the customer's phone field.
-   * Why: The barber would use this number to identify or contact the customer once a real booking backend is connected.
+   * Purpose: Stores changes to the customer's phone number.
+   * Why: The barber will need contact details when real bookings are implemented.
    * Inputs/Props: A change event from the telephone input.
-   * Output/Returns: No value; updates customerPhone with the field's current text.
+   * Output/Returns: Updates customerPhone.
    */
-  function handlePhoneChange(event: ChangeEvent<HTMLInputElement>): void {
+  function handlePhoneChange(
+    event: ChangeEvent<HTMLInputElement>,
+  ): void {
     setCustomerPhone(event.currentTarget.value);
   }
 
   /**
-   * Purpose: Advances the booking flow or turns the final details form into a demo confirmation.
-   * Why: One primary form action gives the customer a consistent way to move forward through the five stages.
-   * Inputs/Props: A form-submit event from the current booking stage.
-   * Output/Returns: No value; validates required choices, updates the current stage, or displays confirmation.
+   * Purpose: Advances the booking flow or displays the demo confirmation.
+   * Why: Each stage must be completed before the customer can proceed.
+   * Inputs/Props: A form-submit event.
+   * Output/Returns: Updates the current booking stage.
    */
-  function handleContinue(event: FormEvent<HTMLFormElement>): void {
+  function handleContinue(
+    event: FormEvent<HTMLFormElement>,
+  ): void {
     event.preventDefault();
 
-    // Blocks progress until a service is selected; the hint beside the menu explains what the customer needs to do.
+    // Prevents proceeding without selecting a service.
     if (step === 1 && !selectedService) return;
-    // Blocks progress if the date is unavailable for any reason, although today is preselected by default.
+
+    // Prevents proceeding without selecting a date.
     if (step === 2 && !selectedDate) return;
-    // Requires an available time before the customer can enter their contact details.
+
+    // Prevents proceeding without selecting a time.
     if (step === 3 && !selectedTime) return;
 
     if (step === 4) {
       setShowValidation(true);
-      // Leaves the customer on this form when either required field is invalid so they can correct it immediately.
-      if (!selectedService || !selectedDate || !selectedTime || customerName.trim().length < 2) return;
-      if (normalizedPhone.length < 9 || normalizedPhone.length > 15) return;
 
-      // This advances only the local interface; it does not reserve a slot or contact the barber.
+      // Checks that all required booking information is present.
+      if (
+        !selectedService ||
+        !selectedDate ||
+        !selectedTime ||
+        customerName.trim().length < 2
+      ) {
+        return;
+      }
+
+      // Checks that the phone number has an acceptable number of digits.
+      if (
+        normalizedPhone.length < 9 ||
+        normalizedPhone.length > 15
+      ) {
+        return;
+      }
+
+      // Shows the local demo confirmation.
+      // No appointment is actually created or reserved.
       setStep(5);
+
       return;
     }
 
-    // Advances one stage at a time and never moves beyond the fourth input stage.
-    setStep((currentStep) => Math.min(currentStep + 1, 4));
+    // Advances one stage without exceeding the fourth input stage.
+    setStep((currentStep) =>
+      Math.min(currentStep + 1, 4),
+    );
   }
 
   /**
    * Purpose: Returns the customer to the previous booking stage.
-   * Why: Customers should be able to correct a service, date, or time without losing the rest of their selections.
+   * Why: Customers should be able to correct their earlier selections.
    * Inputs/Props: No arguments.
-   * Output/Returns: No value; decreases the current stage when the customer is past the first step.
+   * Output/Returns: Decreases the current stage.
    */
   function handleBack(): void {
     setShowValidation(false);
-    setStep((currentStep) => Math.max(currentStep - 1, 1));
+
+    setStep((currentStep) =>
+      Math.max(currentStep - 1, 1),
+    );
   }
 
   /**
-   * Purpose: Resets the local booking flow after the customer reaches the demo confirmation screen.
-   * Why: A customer can try another sample booking without refreshing the browser.
+   * Purpose: Resets the booking flow after confirmation.
+   * Why: Customers can try another booking without refreshing the browser.
    * Inputs/Props: No arguments.
-   * Output/Returns: No value; clears all selected values and returns the customer to the first step.
+   * Output/Returns: Clears the selections and returns to stage one.
    */
   function handleStartAgain(): void {
     setSelectedServiceId("");
@@ -200,10 +309,10 @@ export function BookingPage() {
   }
 
   /**
-   * Purpose: Produces the visible content for the current service, date, time, or detail step.
-   * Why: Keeping the stage-specific controls together makes each screen simple while the shared state stays in BookingPage.
-   * Inputs/Props: Reads the current step and the customer's current selections from component state.
-   * Output/Returns: The form content for stages one through four.
+   * Purpose: Renders the content belonging to the current booking stage.
+   * Why: Each stage has different controls but shares the same booking state.
+   * Inputs/Props: Reads the current selections and stage.
+   * Output/Returns: The content for stages one through four.
    */
   function renderStepContent(): ReactElement {
     switch (step) {
@@ -213,12 +322,16 @@ export function BookingPage() {
             <div className="booking-step-heading">
               <span className="section-kicker">STEP 1</span>
               <h2>Choose your service</h2>
-              <p>Pick the cut or grooming service you would like.</p>
+              <p>
+                Pick the cut or grooming service you would like.
+              </p>
             </div>
+
             <div className="service-choice-list">
-              {/* Maps every sample service into a selectable row; choosing a row updates the selected-service state. */}
-              {BARBER_SERVICES.map((service: BarberService) => {
-                const isSelected = selectedServiceId === service.id;
+              {services.map((service: Service) => {
+                const isSelected =
+                  selectedServiceId === service.id;
+
                 return (
                   <button
                     className={`service-choice${isSelected ? " is-selected" : ""}`}
@@ -228,20 +341,35 @@ export function BookingPage() {
                     onClick={handleServiceSelection}
                     aria-pressed={isSelected}
                   >
-                    <span className="service-choice-indicator" aria-hidden="true">
-                      {/* The check mark is only rendered for the service currently stored in selectedServiceId. */}
-                      {isSelected ? <Check size={16} strokeWidth={2.2} /> : null}
+                    <span
+                      className="service-choice-indicator"
+                      aria-hidden="true"
+                    >
+                      {isSelected ? (
+                        <Check size={16} strokeWidth={2.2} />
+                      ) : null}
                     </span>
+
                     <span className="service-choice-copy">
                       <strong>{service.name}</strong>
-                      <small>{service.durationMinutes} minutes · {service.description}</small>
+                      <small>
+                        {service.duration_minutes} minutes
+                        {" · "}
+                        {service.description}
+                      </small>
                     </span>
-                    <strong className="service-choice-price">{formatKwacha(service.price)}</strong>
+
+                    <strong className="service-choice-price">
+                      {formatKwacha(service.price)}
+                    </strong>
                   </button>
                 );
               })}
             </div>
-            <p className="booking-helper-text">Select one service to continue. Menu names and prices are sample demo values.</p>
+
+            <p className="booking-helper-text">
+              Select one service to continue.
+            </p>
           </div>
         );
 
@@ -251,12 +379,20 @@ export function BookingPage() {
             <div className="booking-step-heading">
               <span className="section-kicker">STEP 2</span>
               <h2>Choose a date</h2>
-              <p>Choose a day in the next seven days.</p>
+              <p>
+                Choose a day in the next seven days.
+              </p>
             </div>
-            <div className="date-choice-grid" role="group" aria-label="Available booking dates">
-              {/* Maps the next seven calendar days into buttons; tapping a day clears the old time selection. */}
+
+            <div
+              className="date-choice-grid"
+              role="group"
+              aria-label="Available booking dates"
+            >
               {dateOptions.map((date: BookingDateOption) => {
-                const isSelected = selectedDate === date.isoDate;
+                const isSelected =
+                  selectedDate === date.isoDate;
+
                 return (
                   <button
                     className={`date-choice${isSelected ? " is-selected" : ""}`}
@@ -274,7 +410,11 @@ export function BookingPage() {
                 );
               })}
             </div>
-            <p className="booking-helper-text">Selected date: {selectedDateOption?.fullLabel ?? "Choose a date"}.</p>
+
+            <p className="booking-helper-text">
+              Selected date:{" "}
+              {selectedDateOption?.fullLabel ?? "Choose a date"}.
+            </p>
           </div>
         );
 
@@ -284,13 +424,21 @@ export function BookingPage() {
             <div className="booking-step-heading">
               <span className="section-kicker">STEP 3</span>
               <h2>Pick a time</h2>
-              <p>Booked times stay visible so you can see the day's availability.</p>
+              <p>
+                Booked times stay visible so you can see the day's
+                availability.
+              </p>
             </div>
-            <div className="time-slot-grid" role="group" aria-label="Appointment times">
-              {/* Maps every time in the daily schedule; booked choices remain visible but disabled, while open times can be selected. */}
+
+            <div
+              className="time-slot-grid"
+              role="group"
+              aria-label="Appointment times"
+            >
               {BOOKING_TIME_SLOTS.map((time) => {
                 const isBooked = bookedTimes.has(time);
                 const isSelected = selectedTime === time;
+
                 return (
                   <button
                     className={`time-slot${isBooked ? " is-booked" : ""}${isSelected ? " is-selected" : ""}`}
@@ -300,20 +448,52 @@ export function BookingPage() {
                     onClick={handleTimeSelection}
                     disabled={isBooked}
                     aria-pressed={isSelected}
-                    aria-label={isBooked ? `${time}, booked` : `${time}, available`}
+                    aria-label={
+                      isBooked
+                        ? `${time}, booked`
+                        : `${time}, available`
+                    }
                   >
-                    <span className="time-slot-time">{time}</span>
-                    {/* The label tells the customer why the slot is disabled or confirms which open slot they picked. */}
-                    <small>{isBooked ? "Booked" : isSelected ? "Selected" : "Available"}</small>
+                    <span className="time-slot-time">
+                      {time}
+                    </span>
+
+                    <small>
+                      {isBooked
+                        ? "Booked"
+                        : isSelected
+                          ? "Selected"
+                          : "Available"}
+                    </small>
                   </button>
                 );
               })}
             </div>
-            <p className="booking-helper-text">{selectedTime ? `Selected time: ${selectedTime}.` : "Choose an available time to continue."}</p>
-            <div className="slot-legend" aria-label="Time slot legend">
-              <span><i className="legend-dot available-dot" /> Available</span>
-              <span><i className="legend-dot selected-dot" /> Selected</span>
-              <span><i className="legend-dot booked-dot" /> Booked</span>
+
+            <p className="booking-helper-text">
+              {selectedTime
+                ? `Selected time: ${selectedTime}.`
+                : "Choose an available time to continue."}
+            </p>
+
+            <div
+              className="slot-legend"
+              aria-label="Time slot legend"
+            >
+              <span>
+                <i className="legend-dot available-dot" />
+                Available
+              </span>
+
+              <span>
+                <i className="legend-dot selected-dot" />
+                Selected
+              </span>
+
+              <span>
+                <i className="legend-dot booked-dot" />
+                Booked
+              </span>
             </div>
           </div>
         );
@@ -324,11 +504,19 @@ export function BookingPage() {
             <div className="booking-step-heading">
               <span className="section-kicker">STEP 4</span>
               <h2>Your details</h2>
-              <p>Share your name and phone number so the barber knows who the booking is for.</p>
+              <p>
+                Share your name and phone number so the barber
+                knows who the booking is for.
+              </p>
             </div>
+
             <div className="booking-fields">
-              <label className="booking-field" htmlFor="customer-name">
+              <label
+                className="booking-field"
+                htmlFor="customer-name"
+              >
                 <span>Your name</span>
+
                 <input
                   id="customer-name"
                   name="name"
@@ -338,14 +526,30 @@ export function BookingPage() {
                   value={customerName}
                   onChange={handleNameChange}
                   aria-invalid={nameIsInvalid}
-                  aria-describedby={nameIsInvalid ? "customer-name-error" : undefined}
+                  aria-describedby={
+                    nameIsInvalid
+                      ? "customer-name-error"
+                      : undefined
+                  }
                 />
-                {/* This message appears only after the customer attempts to confirm with a name shorter than two characters. */}
-                {nameIsInvalid ? <small className="field-error" id="customer-name-error">Enter your name so the barber can identify your booking.</small> : null}
+
+                {nameIsInvalid ? (
+                  <small
+                    className="field-error"
+                    id="customer-name-error"
+                  >
+                    Enter your name so the barber can identify
+                    your booking.
+                  </small>
+                ) : null}
               </label>
 
-              <label className="booking-field" htmlFor="customer-phone">
+              <label
+                className="booking-field"
+                htmlFor="customer-phone"
+              >
                 <span>Phone number</span>
+
                 <input
                   id="customer-phone"
                   name="phone"
@@ -356,13 +560,28 @@ export function BookingPage() {
                   value={customerPhone}
                   onChange={handlePhoneChange}
                   aria-invalid={phoneIsInvalid}
-                  aria-describedby={phoneIsInvalid ? "customer-phone-error" : "customer-phone-help"}
+                  aria-describedby={
+                    phoneIsInvalid
+                      ? "customer-phone-error"
+                      : "customer-phone-help"
+                  }
                 />
-                {/* The helper stays visible during normal entry; an error replaces it when the number has too few or too many digits. */}
+
                 {phoneIsInvalid ? (
-                  <small className="field-error" id="customer-phone-error">Enter a valid phone number with 9 to 15 digits.</small>
+                  <small
+                    className="field-error"
+                    id="customer-phone-error"
+                  >
+                    Enter a valid phone number with 9 to 15 digits.
+                  </small>
                 ) : (
-                  <small className="field-help" id="customer-phone-help">Include your area code if it is an international number.</small>
+                  <small
+                    className="field-help"
+                    id="customer-phone-help"
+                  >
+                    Include your area code if it is an international
+                    number.
+                  </small>
                 )}
               </label>
             </div>
@@ -375,37 +594,142 @@ export function BookingPage() {
   }
 
   /**
-   * Purpose: Renders the final review screen after the details pass local validation.
-   * Why: The customer needs a clear end state and an honest explanation that this prototype did not create a real appointment.
-   * Inputs/Props: Reads the chosen service, date, time, and customer details from local state.
-   * Output/Returns: A confirmation panel containing the booking details and demo-only notice.
+   * Purpose: Renders the final demo confirmation.
+   * Why: Customers should review their selections and understand that no real booking was created.
+   * Inputs/Props: Reads the selected service, date, time, and customer details.
+   * Output/Returns: A confirmation panel.
    */
   function renderConfirmation(): ReactElement {
     return (
       <div className="booking-confirmation" aria-live="polite">
-        <div className="confirmation-icon"><CheckCircle2 size={34} strokeWidth={1.7} /></div>
-        <span className="section-kicker">DEMO CONFIRMATION</span>
+        <div className="confirmation-icon">
+          <CheckCircle2 size={34} strokeWidth={1.7} />
+        </div>
+
+        <span className="section-kicker">
+          DEMO CONFIRMATION
+        </span>
+
         <h2>Your booking details are ready.</h2>
-        <p className="confirmation-intro">This is how a completed booking will look. No real appointment has been reserved.</p>
+
+        <p className="confirmation-intro">
+          This is how a completed booking will look. No real
+          appointment has been reserved.
+        </p>
 
         <dl className="confirmation-details">
-          <div><dt>Service</dt><dd>{selectedService?.name ?? "Not selected"}</dd></div>
-          <div><dt>Date</dt><dd>{selectedDate ? formatBookingDate(selectedDate) : "Not selected"}</dd></div>
-          <div><dt>Time</dt><dd>{selectedTime || "Not selected"}</dd></div>
-          <div><dt>Name</dt><dd>{customerName.trim()}</dd></div>
-          <div><dt>Phone</dt><dd>{customerPhone.trim()}</dd></div>
-          <div><dt>Price</dt><dd>{selectedService ? formatKwacha(selectedService.price) : "—"}</dd></div>
+          <div>
+            <dt>Service</dt>
+            <dd>{selectedService?.name ?? "Not selected"}</dd>
+          </div>
+
+          <div>
+            <dt>Date</dt>
+            <dd>
+              {selectedDate
+                ? formatBookingDate(selectedDate)
+                : "Not selected"}
+            </dd>
+          </div>
+
+          <div>
+            <dt>Time</dt>
+            <dd>{selectedTime || "Not selected"}</dd>
+          </div>
+
+          <div>
+            <dt>Name</dt>
+            <dd>{customerName.trim()}</dd>
+          </div>
+
+          <div>
+            <dt>Phone</dt>
+            <dd>{customerPhone.trim()}</dd>
+          </div>
+
+          <div>
+            <dt>Price</dt>
+            <dd>
+              {selectedService
+                ? formatKwacha(selectedService.price)
+                : "—"}
+            </dd>
+          </div>
         </dl>
 
         <div className="demo-confirmation-note">
           <strong>UI demo only</strong>
-          <p>Your information has not been sent to the barber, no message has been sent, and this time has not been reserved.</p>
+
+          <p>
+            Your information has not been sent to the barber, no
+            message has been sent, and this time has not been reserved.
+          </p>
         </div>
 
-        <button className="button button-primary confirmation-reset-button" type="button" onClick={handleStartAgain}>
-          Start another booking <ArrowRight size={17} strokeWidth={1.9} />
+        <button
+          className="button button-primary confirmation-reset-button"
+          type="button"
+          onClick={handleStartAgain}
+        >
+          Start another booking
+          <ArrowRight size={17} strokeWidth={1.9} />
         </button>
       </div>
+    );
+  }
+
+  // Shows a loading state while the service list is being retrieved.
+  if (servicesLoading) {
+    return (
+      <main className="page-main booking-page">
+        <div className="container booking-container">
+          <p className="booking-helper-text">
+            Loading available services...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  // Shows a clear error if Supabase cannot provide the service list.
+  if (servicesError) {
+    return (
+      <main className="page-main booking-page">
+        <div className="container booking-container">
+          <div className="booking-step-heading">
+            <span className="section-kicker">
+              BOOK WITH IKONKUTZ
+            </span>
+
+            <h1>We couldn't load the services.</h1>
+
+            <p>
+              Please try again shortly.
+            </p>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  // Prevents customers from starting a booking when there are no active services.
+  if (services.length === 0) {
+    return (
+      <main className="page-main booking-page">
+        <div className="container booking-container">
+          <div className="booking-step-heading">
+            <span className="section-kicker">
+              BOOK WITH IKONKUTZ
+            </span>
+
+            <h1>No services available right now.</h1>
+
+            <p>
+              Please check back later.
+            </p>
+          </div>
+        </div>
+      </main>
     );
   }
 
@@ -413,23 +737,48 @@ export function BookingPage() {
     <main className="page-main booking-page">
       <div className="container booking-container">
         <div className="booking-page-heading">
-          <span className="section-kicker">BOOK WITH IKONKUTZ</span>
+          <span className="section-kicker">
+            BOOK WITH IKONKUTZ
+          </span>
+
           <h1>Make time for a fresh cut.</h1>
-          <p>A few details, one simple booking flow.</p>
+
+          <p>
+            A few details, one simple booking flow.
+          </p>
         </div>
 
-        <div className="booking-progress" aria-label={`Step ${step} of 5: ${BOOKING_STEPS[step - 1]}`}>
-          <div className="booking-progress-track"><span style={{ width: `${(step / BOOKING_STEPS.length) * 100}%` }} /></div>
+        <div
+          className="booking-progress"
+          aria-label={`Step ${step} of 5: ${BOOKING_STEPS[step - 1]}`}
+        >
+          <div className="booking-progress-track">
+            <span
+              style={{
+                width: `${(step / BOOKING_STEPS.length) * 100}%`,
+              }}
+            />
+          </div>
+
           <div className="booking-progress-labels">
-            {/* Maps all five stage names into the progress row; completed stages receive a check mark for quick orientation. */}
             {BOOKING_STEPS.map((label, index) => {
               const stageNumber = index + 1;
               const isComplete = stageNumber < step;
               const isCurrent = stageNumber === step;
+
               return (
-                <div className={`progress-label${isCurrent ? " is-current" : ""}${isComplete ? " is-complete" : ""}`} key={label}>
-                  {/* Finished stages use a check; the current and upcoming stages keep their step number. */}
-                  <span>{isComplete ? <Check size={12} strokeWidth={2.5} /> : stageNumber}</span>
+                <div
+                  className={`progress-label${isCurrent ? " is-current" : ""}${isComplete ? " is-complete" : ""}`}
+                  key={label}
+                >
+                  <span>
+                    {isComplete ? (
+                      <Check size={12} strokeWidth={2.5} />
+                    ) : (
+                      stageNumber
+                    )}
+                  </span>
+
                   <small>{label}</small>
                 </div>
               );
@@ -446,23 +795,51 @@ export function BookingPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                transition={{
+                  duration: 0.22,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
               >
-                {/* Confirmation replaces the input form only after the fourth step has passed local validation. */}
-                {step === 5 ? renderConfirmation() : (
-                  <form className="booking-form" onSubmit={handleContinue} noValidate>
+                {step === 5 ? (
+                  renderConfirmation()
+                ) : (
+                  <form
+                    className="booking-form"
+                    onSubmit={handleContinue}
+                    noValidate
+                  >
                     {renderStepContent()}
+
                     <div className="booking-form-actions">
-                      {/* Back is available after the service stage so customers can correct an earlier choice. */}
                       {step > 1 ? (
-                        <button className="button button-text" type="button" onClick={handleBack}>
-                          <ArrowLeft size={17} strokeWidth={1.9} /> Back
+                        <button
+                          className="button button-text"
+                          type="button"
+                          onClick={handleBack}
+                        >
+                          <ArrowLeft
+                            size={17}
+                            strokeWidth={1.9}
+                          />
+                          Back
                         </button>
-                      ) : <span />}
-                      {/* The button advances the current stage; on the details stage it performs validation and shows the demo confirmation. */}
-                      <button className="button button-primary" type="submit" disabled={!canAdvance}>
-                        {step === 4 ? "Confirm demo booking" : "Continue"}
-                        <ArrowRight size={17} strokeWidth={1.9} />
+                      ) : (
+                        <span />
+                      )}
+
+                      <button
+                        className="button button-primary"
+                        type="submit"
+                        disabled={!canAdvance}
+                      >
+                        {step === 4
+                          ? "Confirm demo booking"
+                          : "Continue"}
+
+                        <ArrowRight
+                          size={17}
+                          strokeWidth={1.9}
+                        />
                       </button>
                     </div>
                   </form>
@@ -471,33 +848,79 @@ export function BookingPage() {
             </AnimatePresence>
           </div>
 
-          {/* The summary remains visible on wide screens and stacks below the form on mobile. */}
           {step !== 5 ? (
-            <aside className="booking-summary" aria-label="Your booking summary">
-              <span className="section-kicker">YOUR BOOKING</span>
+            <aside
+              className="booking-summary"
+              aria-label="Your booking summary"
+            >
+              <span className="section-kicker">
+                YOUR BOOKING
+              </span>
+
               <h2>Looking good.</h2>
+
               <div className="summary-line">
-                <span><Scissors size={16} strokeWidth={1.8} /> Service</span>
-                <strong>{selectedService?.name ?? "Choose a service"}</strong>
+                <span>
+                  <Scissors size={16} strokeWidth={1.8} />
+                  Service
+                </span>
+
+                <strong>
+                  {selectedService?.name ?? "Choose a service"}
+                </strong>
               </div>
+
               <div className="summary-line">
-                <span><Clock3 size={16} strokeWidth={1.8} /> Duration</span>
-                <strong>{selectedService ? `${selectedService.durationMinutes} min` : "—"}</strong>
+                <span>
+                  <Clock3 size={16} strokeWidth={1.8} />
+                  Duration
+                </span>
+
+                <strong>
+                  {selectedService
+                    ? `${selectedService.duration_minutes} min`
+                    : "—"}
+                </strong>
               </div>
+
               <div className="summary-line">
                 <span>Date</span>
-                <strong>{selectedDate ? formatBookingDate(selectedDate) : "Choose a date"}</strong>
+
+                <strong>
+                  {selectedDate
+                    ? formatBookingDate(selectedDate)
+                    : "Choose a date"}
+                </strong>
               </div>
+
               <div className="summary-line">
                 <span>Time</span>
-                <strong>{selectedTime || "Choose a time"}</strong>
+
+                <strong>
+                  {selectedTime || "Choose a time"}
+                </strong>
               </div>
+
               <div className="summary-total">
                 <span>Estimated total</span>
-                <strong>{selectedService ? formatKwacha(selectedService.price) : "—"}</strong>
+
+                <strong>
+                  {selectedService
+                    ? formatKwacha(selectedService.price)
+                    : "—"}
+                </strong>
               </div>
-              <p className="summary-demo-note">Sample data only. Your choices are not sent or saved.</p>
-              <Link className="summary-help-link" to="/services">Need to check the menu?</Link>
+
+              <p className="summary-demo-note">
+                Sample availability only. Your choices are not saved.
+              </p>
+
+              <Link
+                className="summary-help-link"
+                to="/services"
+              >
+                Need to check the menu?
+              </Link>
             </aside>
           ) : null}
         </div>
