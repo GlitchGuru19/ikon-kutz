@@ -25,7 +25,6 @@ import {
   CircleAlert,
   Clock3,
   Copy,
-  MessageCircle,
   Scissors,
 } from "lucide-react";
 
@@ -38,14 +37,9 @@ import { useBookableDays } from "@/hooks/useBookableDays";
 import { useCreateBooking } from "@/hooks/useCreateBooking";
 import { useServices } from "@/hooks/useServices";
 import { ScissorsLoader } from "@/ui/ScissorsLoader";
-import { useBarberProfile } from "@/shared/BarberProfileProvider";
 
 import { BARBER_IDENTITY } from "@/config/barber";
-import {
-  buildWhatsAppBookingLink,
-  copyText,
-  downloadIcs,
-} from "@/lib/confirmationTools";
+import { copyText, downloadIcs } from "@/lib/confirmationTools";
 
 import type { BookableDay } from "@/lib/bookings";
 import type { Service } from "@/lib/services";
@@ -142,7 +136,6 @@ export function BookingPage() {
 
   // Confirmation helpers: copy feedback and the barber's WhatsApp number.
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
-  const { profile } = useBarberProfile();
 
   // Real availability for the chosen service and date.
   const {
@@ -761,13 +754,6 @@ export function BookingPage() {
   function renderConfirmation(): ReactElement | null {
     if (!confirmation) return null;
 
-    // Uses the number saved in admin profile settings, else the built-in default.
-    const whatsAppLink = buildWhatsAppBookingLink(
-      profile.whatsapp_phone ?? BARBER_IDENTITY.defaultWhatsApp,
-      confirmation,
-      customerName.trim(),
-    );
-
     return (
       <div className="booking-confirmation" aria-live="polite">
         <div className="confirmation-icon">
@@ -823,18 +809,6 @@ export function BookingPage() {
         </dl>
 
         <div className="confirmation-actions">
-          {whatsAppLink ? (
-            <a
-              className="button button-primary"
-              href={whatsAppLink}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <MessageCircle size={17} strokeWidth={1.9} />
-              Message the barber on WhatsApp
-            </a>
-          ) : null}
-
           <div className="confirmation-actions-row">
             <button
               className="button button-outline"
