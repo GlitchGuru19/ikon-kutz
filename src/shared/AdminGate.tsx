@@ -115,7 +115,8 @@ export function AdminGate({ title, children }: AdminGateProps) {
   }
 
   // Signed in, but not the admin account.
-  if (session.user.app_metadata?.role !== "admin") {
+  const role = session.user.app_metadata?.role;
+  if (role !== "admin" && role !== "superadmin") {
     return (
       <main className="page-main admin-page">
         <div className="container admin-container admin-narrow">
@@ -137,6 +138,7 @@ export function AdminGate({ title, children }: AdminGateProps) {
         <header className="admin-header">
           <nav className="admin-nav" aria-label="Admin sections">
             <NavLink to="/admin" end>Bookings</NavLink>
+            <NavLink to="/admin/gallery">Gallery</NavLink>
             <NavLink to="/admin/profile">Profile</NavLink>
           </nav>
           <button className="button button-text" type="button" onClick={handleSignOut}>

@@ -57,6 +57,12 @@ export function PrivacyPage() {
           then delete them.
         </p>
 
+        <h2>Photos of our work</h2>
+        <p>
+          Photos in our gallery are shown only with the customer's permission, and
+          can be removed on request.
+        </p>
+
         <h2>Your choices</h2>
         <p>
           You can ask us to correct or delete your details at any time. Message or

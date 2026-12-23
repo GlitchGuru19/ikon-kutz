@@ -2216,3 +2216,33 @@ svg {
 .legal-container { max-width: 720px; }
 .legal-container h2 { margin: var(--space-6, 28px) 0 var(--space-2); font-size: 1.15rem; }
 .legal-container p { color: var(--text); line-height: 1.7; }
+
+/* ---------- Recent work gallery ---------- */
+
+.work-section { padding-block: 48px; }
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.work-grid li { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.work-grid img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--blue-soft);
+}
+.work-grid span { color: var(--muted); font-size: 0.8rem; }
+.admin-gallery li.is-hidden { opacity: 0.55; }
+
+.gallery-form { margin-block: var(--space-5); max-width: 460px; }
+.gallery-consent { display: flex; align-items: flex-start; gap: var(--space-3); font-size: 0.85rem; line-height: 1.5; min-height: 44px; }
+.gallery-consent input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+
+@media (min-width: 720px) {
+  .work-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

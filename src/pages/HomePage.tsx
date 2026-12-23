@@ -7,6 +7,7 @@
 
 import { AboutSection } from "@/ui/AboutSection";
 import { FaqSection } from "@/ui/FaqSection";
+import { WorkSection } from "@/ui/WorkSection";
 import { HeroSection } from "@/ui/HeroSection";
 import { ServicesSection } from "@/ui/ServicesSection";
 import { usePageMeta } from "@/lib/usePageMeta";
@@ -27,6 +28,7 @@ export function HomePage() {
     <>
       <HeroSection />
       <ServicesSection compact />
+      <WorkSection />
       <AboutSection />
       <FaqSection />
     </>

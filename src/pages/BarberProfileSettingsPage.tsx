@@ -47,7 +47,8 @@ export function BarberProfileSettingsPage() {
     if (!loading) setForm(profile);
   }, [loading, profile]);
 
-  const isAdmin = session?.user.app_metadata?.role === "admin";
+  const role = session?.user.app_metadata?.role;
+  const isAdmin = role === "admin" || role === "superadmin";
 
   async function handleSignIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
