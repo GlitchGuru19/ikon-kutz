@@ -1852,3 +1852,55 @@ svg {
   font-weight: 600;
   letter-spacing: 0.06em;
 }
+
+/* ---------- Confirmation actions ---------- */
+
+.confirmation-actions {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.confirmation-actions .button {
+  width: 100%;
+  min-height: 48px;
+  text-decoration: none;
+}
+
+.confirmation-actions-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.confirmation-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+/* Larger, higher-contrast reference so it is easy to screenshot. */
+.booking-reference {
+  border: 2px solid var(--navy);
+  background: var(--surface);
+}
+
+.booking-reference span {
+  color: var(--navy);
+}
+
+.booking-reference strong {
+  font-size: 2.1rem;
+}
+
+.booking-reference small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 380px) {
+  .confirmation-actions-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

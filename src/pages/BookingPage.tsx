@@ -19,10 +19,13 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
+  CalendarPlus,
   Check,
   CheckCircle2,
   CircleAlert,
   Clock3,
+  Copy,
+  MessageCircle,
   Scissors,
 } from "lucide-react";
 
@@ -34,6 +37,14 @@ import { useAvailableSlots } from "@/hooks/useAvailableSlots";
 import { useBookableDays } from "@/hooks/useBookableDays";
 import { useCreateBooking } from "@/hooks/useCreateBooking";
 import { useServices } from "@/hooks/useServices";
+import { useBarberProfile } from "@/shared/BarberProfileProvider";
+
+import { BARBER_IDENTITY } from "@/config/barber";
+import {
+  buildWhatsAppBookingLink,
+  copyText,
+  downloadIcs,
+} from "@/lib/confirmationTools";
 
 import type { BookableDay } from "@/lib/bookings";
 import type { Service } from "@/lib/services";
@@ -126,6 +137,10 @@ export function BookingPage() {
 
   // Controls when validation messages become visible.
   const [showValidation, setShowValidation] = useState(false);
+
+  // Confirmation helpers: copy feedback and the barber's WhatsApp number.
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const { profile } = useBarberProfile();
 
   // Real availability for the chosen service and date.
   const {
@@ -364,6 +379,19 @@ export function BookingPage() {
   }
 
   /**
+   * Purpose: Copies the booking reference.
+   * Why: Customers want to paste it into WhatsApp or save it. If the in-app
+   * browser blocks copying, we say so and ask them to take a screenshot.
+   */
+  async function handleCopyReference(): Promise<void> {
+    if (!confirmation) return;
+
+    const ok = await copyText(confirmation.reference);
+    setCopyState(ok ? "copied" : "failed");
+    window.setTimeout(() => setCopyState("idle"), 2500);
+  }
+
+  /**
    * Purpose: Resets the booking flow after confirmation.
    * Why: Customers can make another booking without refreshing; dates are reloaded
    * so the day they just booked shows its up-to-date status.
@@ -377,6 +405,7 @@ export function BookingPage() {
     setCustomerName("");
     setCustomerPhone("");
     setShowValidation(false);
+    setCopyState("idle");
     setStep(1);
   }
 
@@ -729,6 +758,13 @@ export function BookingPage() {
   function renderConfirmation(): ReactElement | null {
     if (!confirmation) return null;
 
+    // Uses the number saved in admin profile settings, else the built-in default.
+    const whatsAppLink = buildWhatsAppBookingLink(
+      profile.whatsapp_phone ?? BARBER_IDENTITY.defaultWhatsApp,
+      confirmation,
+      customerName.trim(),
+    );
+
     return (
       <div className="booking-confirmation" aria-live="polite">
         <div className="confirmation-icon">
@@ -746,6 +782,7 @@ export function BookingPage() {
         <div className="booking-reference">
           <span>REFERENCE</span>
           <strong>{confirmation.reference}</strong>
+          <small>Take a screenshot or copy this number.</small>
         </div>
 
         <dl className="confirmation-details">
@@ -781,6 +818,49 @@ export function BookingPage() {
             <dd>{formatKwacha(confirmation.price)}</dd>
           </div>
         </dl>
+
+        <div className="confirmation-actions">
+          {whatsAppLink ? (
+            <a
+              className="button button-primary"
+              href={whatsAppLink}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={17} strokeWidth={1.9} />
+              Message the barber on WhatsApp
+            </a>
+          ) : null}
+
+          <div className="confirmation-actions-row">
+            <button
+              className="button button-outline"
+              type="button"
+              onClick={handleCopyReference}
+            >
+              <Copy size={16} strokeWidth={1.9} />
+              {copyState === "copied" ? "Copied" : "Copy reference"}
+            </button>
+
+            <button
+              className="button button-outline"
+              type="button"
+              onClick={() =>
+                downloadIcs(confirmation, BARBER_IDENTITY.location)
+              }
+            >
+              <CalendarPlus size={16} strokeWidth={1.9} />
+              Add to calendar
+            </button>
+          </div>
+
+          {copyState === "failed" ? (
+            <p className="confirmation-note" role="status">
+              Your browser blocked copying. Please take a screenshot of the
+              reference instead.
+            </p>
+          ) : null}
+        </div>
 
         <button
           className="button button-primary confirmation-reset-button"

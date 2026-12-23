@@ -2,6 +2,8 @@
 export const BARBER_IDENTITY = {
   name: "IkonKutz",
   location: "Riverside, Kitwe",
+  /** Fallback WhatsApp number, used until one is saved in admin profile settings. */
+  defaultWhatsApp: "+260962715728",
 } as const;
 
 /** Values remain empty until the barber enters verified details in profile settings. */
