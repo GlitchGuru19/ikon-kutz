@@ -37,6 +37,7 @@ import { useAvailableSlots } from "@/hooks/useAvailableSlots";
 import { useBookableDays } from "@/hooks/useBookableDays";
 import { useCreateBooking } from "@/hooks/useCreateBooking";
 import { useServices } from "@/hooks/useServices";
+import { ScissorsLoader } from "@/ui/ScissorsLoader";
 import { useBarberProfile } from "@/shared/BarberProfileProvider";
 
 import { BARBER_IDENTITY } from "@/config/barber";
@@ -435,7 +436,7 @@ export function BookingPage() {
             </div>
 
             {daysLoading ? (
-              <p className="booking-helper-text">Loading dates...</p>
+              <ScissorsLoader label="Loading dates..." />
             ) : daysError ? (
               <>
                 <p className="booking-helper-text">{daysError}</p>
@@ -586,7 +587,7 @@ export function BookingPage() {
             </div>
 
             {slotsLoading ? (
-              <p className="booking-helper-text">Loading times...</p>
+              <ScissorsLoader label="Loading times..." />
             ) : slotsError ? (
               <>
                 <p className="booking-helper-text">{slotsError}</p>
@@ -879,7 +880,7 @@ export function BookingPage() {
     return (
       <main className="page-main booking-page">
         <div className="container booking-container">
-          <p className="booking-helper-text">Loading available services...</p>
+          <ScissorsLoader size="large" label="Loading available services..." />
         </div>
       </main>
     );
@@ -1016,7 +1017,11 @@ export function BookingPage() {
                             : "Confirm booking"
                           : "Continue"}
 
-                        <ArrowRight size={17} strokeWidth={1.9} />
+                        {submitting ? (
+                          <ScissorsLoader size="small" label="Booking" inline />
+                        ) : (
+                          <ArrowRight size={17} strokeWidth={1.9} />
+                        )}
                       </button>
                     </div>
                   </form>

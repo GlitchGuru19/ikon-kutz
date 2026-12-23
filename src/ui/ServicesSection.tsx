@@ -9,6 +9,7 @@ import { motion } from "motion/react";
 import { ArrowUpRight, Clock3 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatKwacha } from "@/data/demoData";
+import { ScissorsLoader } from "@/ui/ScissorsLoader";
 import { useServices } from "@/hooks/useServices";
 import type { Service } from "@/lib/services";
 
@@ -92,7 +93,7 @@ export function ServicesSection({
 
         <div className="service-list">
           {loading ? (
-            <p className="booking-helper-text">Loading services...</p>
+            <ScissorsLoader label="Loading services..." />
           ) : error ? (
             <p className="field-error">
               We couldn't load the service menu. Please try again shortly.

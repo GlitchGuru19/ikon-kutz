@@ -1904,3 +1904,146 @@ svg {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- Motion polish: scissors loader, stagger, press feedback ---------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.scissors-loader {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--navy);
+}
+
+.scissors-loader.is-inline {
+  display: inline-flex;
+  flex-direction: row;
+  gap: 0;
+}
+
+.scissors-loader-svg {
+  display: block;
+  overflow: visible;
+}
+
+.scissors-loader-small .scissors-loader-svg { width: 22px; height: 22px; }
+.scissors-loader-medium .scissors-loader-svg { width: 44px; height: 44px; }
+.scissors-loader-large .scissors-loader-svg { width: 64px; height: 64px; }
+
+.scissors-loader-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.scissors-blade {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.2;
+  transform-origin: 32px 32px;
+  transform-box: view-box;
+  animation: scissors-open-close 1.1s ease-in-out infinite;
+}
+
+.scissors-blade-a { stroke: var(--navy); --scissors-angle: -17deg; }
+.scissors-blade-b { stroke: var(--blue); --scissors-angle: 17deg; }
+
+.scissors-pivot { fill: var(--surface); stroke: var(--navy); stroke-width: 1.6; }
+
+.scissors-cut-line {
+  stroke: var(--blue);
+  stroke-width: 2;
+  stroke-dasharray: 4 5;
+  stroke-linecap: round;
+  transform-origin: 14px 54px;
+  transform-box: view-box;
+  animation: scissors-cut 1.1s ease-in-out infinite;
+}
+
+@keyframes scissors-open-close {
+  0%, 100% { transform: rotate(var(--scissors-angle)); }
+  50% { transform: rotate(0deg); }
+}
+
+@keyframes scissors-cut {
+  0% { transform: scaleX(0.1); opacity: 0.2; }
+  50% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0.2; }
+}
+
+/* Quick fade-up when lists first appear (max 40ms between items). */
+@keyframes ik-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.service-choice,
+.date-choice,
+.time-slot,
+.service-list > * {
+  animation: ik-fade-up 320ms ease-out backwards;
+}
+
+.service-choice:nth-child(2), .date-choice:nth-child(2), .time-slot:nth-child(2), .service-list > *:nth-child(2) { animation-delay: 40ms; }
+.service-choice:nth-child(3), .date-choice:nth-child(3), .time-slot:nth-child(3), .service-list > *:nth-child(3) { animation-delay: 80ms; }
+.service-choice:nth-child(4), .date-choice:nth-child(4), .time-slot:nth-child(4), .service-list > *:nth-child(4) { animation-delay: 120ms; }
+.service-choice:nth-child(5), .date-choice:nth-child(5), .time-slot:nth-child(5), .service-list > *:nth-child(5) { animation-delay: 160ms; }
+.service-choice:nth-child(6), .date-choice:nth-child(6), .time-slot:nth-child(6), .service-list > *:nth-child(6) { animation-delay: 200ms; }
+.service-choice:nth-child(7), .date-choice:nth-child(7), .time-slot:nth-child(7), .service-list > *:nth-child(7) { animation-delay: 240ms; }
+.service-choice:nth-child(n+8), .date-choice:nth-child(n+8), .time-slot:nth-child(n+8), .service-list > *:nth-child(n+8) { animation-delay: 280ms; }
+
+/* Small press feedback on buttons. */
+.button:active:not(:disabled),
+.date-choice:active:not(:disabled),
+.time-slot:active:not(:disabled),
+.service-choice:active {
+  transform: scale(0.98);
+}
+
+/* Calm shimmer for skeleton placeholders. */
+.skeleton {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--blue-soft) 25%, #eef4f8 50%, var(--blue-soft) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* Short, one-time celebration on the confirmation screen (under 1 second). */
+@keyframes ik-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.booking-confirmation .confirmation-icon { animation: ik-pop 420ms ease-out both; }
+.booking-confirmation h2 { animation: ik-fade-up 360ms ease-out 200ms both; }
+.booking-confirmation .booking-reference { animation: ik-fade-up 360ms ease-out 360ms both; }
+
+/* Reduced motion: no moving blades, no stagger. Show a calm, static open pair. */
+@media (prefers-reduced-motion: reduce) {
+  .scissors-blade { animation: none; transform: rotate(var(--scissors-angle)); }
+  .scissors-cut-line { animation: none; }
+  .service-choice, .date-choice, .time-slot, .service-list > *,
+  .skeleton,
+  .booking-confirmation .confirmation-icon,
+  .booking-confirmation h2,
+  .booking-confirmation .booking-reference {
+    animation: none !important;
+  }
+  .button:active:not(:disabled) { transform: none; }
+}
