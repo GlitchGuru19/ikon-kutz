@@ -8,12 +8,8 @@
 
 import { createBrowserRouter } from "react-router-dom";
 import { AppLayout } from "@/shared/AppLayout";
-import { BookingPage } from "@/pages/BookingPage";
 import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
-import { ServicesPage } from "@/pages/ServicesPage";
-import SupabaseTestPage from "@/pages/SupabaseTestPage";
-import { BarberProfileSettingsPage } from "@/pages/BarberProfileSettingsPage";
 
 export const router = createBrowserRouter([
   {
@@ -21,12 +17,26 @@ export const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: "services", element: <ServicesPage /> },
-      { path: "book", element: <BookingPage /> },
-      { path: "admin/profile", element: <BarberProfileSettingsPage /> },
+      {
+        path: "services",
+        lazy: async () => ({ Component: (await import("@/pages/ServicesPage")).ServicesPage }),
+      },
+      {
+        path: "book",
+        lazy: async () => ({ Component: (await import("@/pages/BookingPage")).BookingPage }),
+      },
+      {
+        path: "admin/profile",
+        lazy: async () => ({
+          Component: (await import("@/pages/BarberProfileSettingsPage")).BarberProfileSettingsPage,
+        }),
+      },
 
       // Temporary route used to verify Supabase database access.
-      { path: "supabase-test", element: <SupabaseTestPage /> },
+      {
+        path: "supabase-test",
+        lazy: async () => ({ Component: (await import("@/pages/SupabaseTestPage")).default }),
+      },
 
       { path: "*", element: <NotFoundPage /> },
     ],

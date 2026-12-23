@@ -7,6 +7,7 @@
 
 import { useEffect } from "react";
 import { ServicesSection } from "@/ui/ServicesSection";
+import { usePageMeta } from "@/lib/usePageMeta";
 
 /**
  * Purpose: Renders the full list of services available in the current UI prototype.
@@ -15,10 +16,10 @@ import { ServicesSection } from "@/ui/ServicesSection";
  * Output/Returns: The shared ServicesSection in full-menu mode.
  */
 export function ServicesPage() {
-  // Gives this route a distinct browser title without adding another metadata dependency.
-  useEffect(() => {
-    document.title = "Services | IkonKutz";
-  }, []);
+  usePageMeta(
+    "Services and prices | IkonKutz",
+    "See IkonKutz haircuts and grooming services with prices and durations, then book online.",
+  );
 
   return (
     <main className="page-main services-page">

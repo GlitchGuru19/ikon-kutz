@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import { AboutSection } from "@/ui/AboutSection";
 import { HeroSection } from "@/ui/HeroSection";
 import { ServicesSection } from "@/ui/ServicesSection";
+import { usePageMeta } from "@/lib/usePageMeta";
 
 /**
  * Purpose: Renders the customer-facing IkonKutz homepage.
@@ -17,10 +18,10 @@ import { ServicesSection } from "@/ui/ServicesSection";
  * Output/Returns: Homepage sections ordered from introduction to services to barber context.
  */
 export function HomePage() {
-  // Updates the browser tab title so a customer can identify the barber's page in their open tabs.
-  useEffect(() => {
-    document.title = "IkonKutz | Book your next cut";
-  }, []);
+  usePageMeta(
+    "IkonKutz | Book your next cut",
+    "Book a haircut with IkonKutz in Riverside, Kitwe. Choose a day, pick a service and book directly with your barber.",
+  );
 
   return (
     <>

@@ -279,7 +279,7 @@ svg {
 .brand-copy small {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 0.54rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.11em;
 }
@@ -468,13 +468,13 @@ svg {
 .hero-fact small {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 0.69rem;
+  font-size: 0.72rem;
 }
 
 .demo-disclaimer {
   margin: 12px 0 0;
   color: var(--muted);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
 }
 
 .hero-photo-panel {
@@ -536,7 +536,7 @@ svg {
 .hero-photo-caption span,
 .photo-placeholder-note {
   color: var(--blue-dark);
-  font-size: 0.62rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.13em;
 }
@@ -672,7 +672,7 @@ svg {
 .menu-demo-note {
   margin: var(--space-4) 0 0;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
 }
 
 .services-page .services-section {
@@ -751,7 +751,7 @@ svg {
 .about-demo-note {
   margin: 12px 0 0;
   color: var(--muted);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
 }
 
 /* ========================================================================== */
@@ -816,14 +816,14 @@ svg {
   border-radius: 50%;
   background: var(--surface);
   color: var(--muted);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
 .progress-label small {
   overflow: hidden;
   max-width: 100%;
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-align: center;
   text-overflow: ellipsis;
@@ -944,7 +944,7 @@ svg {
 
 .service-choice-copy small {
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   line-height: 1.5;
 }
 
@@ -959,7 +959,7 @@ svg {
 .booking-helper-text {
   margin: var(--space-4) 0 0;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
 }
 
 .date-choice-grid {
@@ -990,7 +990,7 @@ svg {
 }
 
 .date-choice > span {
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -1003,7 +1003,7 @@ svg {
 }
 
 .date-choice small {
-  font-size: 0.57rem;
+  font-size: 0.72rem;
 }
 
 .date-choice.is-selected {
@@ -1063,7 +1063,7 @@ svg {
 
 .field-help,
 .field-error {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   line-height: 1.5;
 }
 
@@ -1155,7 +1155,7 @@ svg {
 .summary-demo-note {
   margin: var(--space-3) 0 0;
   color: var(--muted);
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   line-height: 1.55;
 }
 
@@ -1163,7 +1163,7 @@ svg {
   display: inline-block;
   margin-top: var(--space-4);
   color: var(--blue-dark);
-  font-size: 0.69rem;
+  font-size: 0.72rem;
   font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1207,7 +1207,7 @@ svg {
 
 .time-slot small {
   color: var(--muted);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
@@ -1250,7 +1250,7 @@ svg {
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  font-size: 0.65rem;
+  font-size: 0.72rem;
 }
 
 .legend-dot {
@@ -1348,7 +1348,7 @@ svg {
 .demo-confirmation-note p {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 0.69rem;
+  font-size: 0.72rem;
   line-height: 1.6;
 }
 
@@ -1400,7 +1400,7 @@ svg {
   display: block;
   margin-bottom: 10px;
   color: var(--booked-text);
-  font-size: 0.62rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -1455,7 +1455,7 @@ svg {
   border-top: 1px solid rgba(255, 255, 255, 0.2);
   padding-top: var(--space-4);
   color: var(--booked-text);
-  font-size: 0.63rem;
+  font-size: 0.72rem;
 }
 
 /* ========================================================================== */
@@ -1725,7 +1725,7 @@ svg {
   .header-book-button {
     min-height: 40px;
     padding-inline: 9px;
-    font-size: 0.68rem;
+    font-size: 0.72rem;
   }
 
   .mobile-menu-toggle {
@@ -1744,7 +1744,7 @@ svg {
 
   .date-choice > span,
   .date-choice small {
-    font-size: 0.53rem;
+    font-size: 0.72rem;
   }
 
   .time-slot-grid {
@@ -1758,7 +1758,7 @@ svg {
   }
 
   .service-choice-copy small {
-    font-size: 0.62rem;
+    font-size: 0.72rem;
   }
 }
 
@@ -1840,7 +1840,7 @@ svg {
 
 .booking-reference span {
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
 }
@@ -2046,4 +2046,22 @@ svg {
     animation: none !important;
   }
   .button:active:not(:disabled) { transform: none; }
+}
+
+
+/* ---------- Mobile and accessibility pass ---------- */
+
+/* Tap targets of at least 44px for text-style buttons and help links. */
+.button-text,
+.summary-help-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Keep the sticky action bar clear of the on-screen keyboard on small phones. */
+@media (max-height: 560px) {
+  .booking-form-actions {
+    position: static;
+  }
 }

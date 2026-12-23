@@ -49,6 +49,7 @@ import {
 
 import type { BookableDay } from "@/lib/bookings";
 import type { Service } from "@/lib/services";
+import { usePageMeta } from "@/lib/usePageMeta";
 
 /**
  * Purpose: Names each stage in the booking progress indicator.
@@ -177,10 +178,11 @@ export function BookingPage() {
     }
   }, [serviceIdFromUrl, services, servicesLoading]);
 
-  // Updates the browser tab title.
-  useEffect(() => {
-    document.title = "Book an appointment | IkonKutz";
-  }, []);
+  // Updates the browser tab title and description.
+  usePageMeta(
+    "Book an appointment | IkonKutz",
+    "Pick a day, choose your service and book your haircut with IkonKutz in Riverside, Kitwe.",
+  );
 
   /**
    * Purpose: Drops a chosen time that is no longer available.
