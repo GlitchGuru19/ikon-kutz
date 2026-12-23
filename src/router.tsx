@@ -13,6 +13,7 @@ import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ServicesPage } from "@/pages/ServicesPage";
 import SupabaseTestPage from "@/pages/SupabaseTestPage";
+import { BarberProfileSettingsPage } from "@/pages/BarberProfileSettingsPage";
 
 export const router = createBrowserRouter([
   {
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: "services", element: <ServicesPage /> },
       { path: "book", element: <BookingPage /> },
+      { path: "admin/profile", element: <BarberProfileSettingsPage /> },
 
       // Temporary route used to verify Supabase database access.
       { path: "supabase-test", element: <SupabaseTestPage /> },

@@ -8,6 +8,7 @@
 import { Outlet } from "react-router-dom";
 import { Footer } from "@/ui/Footer";
 import { Navbar } from "@/ui/Navbar";
+import { BarberProfileProvider } from "@/shared/BarberProfileProvider";
 
 /**
  * Purpose: Provides the global layout used by the homepage, services page, and booking flow.
@@ -17,12 +18,14 @@ import { Navbar } from "@/ui/Navbar";
  */
 export function AppLayout() {
   return (
-    <div className="site-shell">
-      <Navbar />
-      <div className="site-page-content">
-        <Outlet />
+    <BarberProfileProvider>
+      <div className="site-shell">
+        <Navbar />
+        <div className="site-page-content">
+          <Outlet />
+        </div>
+        <Footer />
       </div>
-      <Footer />
-    </div>
+    </BarberProfileProvider>
   );
 }

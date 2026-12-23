@@ -7,7 +7,7 @@
 
 import { motion } from "motion/react";
 import { Scissors, UserRound } from "lucide-react";
-import { BARBER_PROFILE } from "@/data/demoData";
+import { useBarberProfile } from "@/shared/BarberProfileProvider";
 
 /**
  * Purpose: Displays the short barber introduction and the reason to book directly.
@@ -16,6 +16,8 @@ import { BARBER_PROFILE } from "@/data/demoData";
  * Output/Returns: A two-column section containing the about message and sample experience metrics.
  */
 export function AboutSection() {
+  const { profile } = useBarberProfile();
+
   return (
     <motion.section
       className="about-section"
@@ -35,17 +37,25 @@ export function AboutSection() {
           </p>
         </div>
 
-        <div className="about-stats" aria-label="Example barber experience statistics">
-          <div className="about-stat">
-            <UserRound size={20} strokeWidth={1.7} aria-hidden="true" />
-            <div><strong>{BARBER_PROFILE.experience}</strong><span>Years of experience · demo figure</span></div>
+        {profile.years_experience !== null || profile.cuts_completed !== null ? (
+          <div className="about-stats" aria-label="Barber experience">
+            {profile.years_experience !== null ? (
+              <div className="about-stat">
+                <UserRound size={20} strokeWidth={1.7} aria-hidden="true" />
+                <div>
+                  <strong>{profile.years_experience}</strong>
+                  <span>{profile.years_experience === 1 ? "Year" : "Years"} of experience</span>
+                </div>
+              </div>
+            ) : null}
+            {profile.cuts_completed !== null ? (
+              <div className="about-stat">
+                <Scissors size={20} strokeWidth={1.7} aria-hidden="true" />
+                <div><strong>{profile.cuts_completed.toLocaleString()}</strong><span>Cuts completed</span></div>
+              </div>
+            ) : null}
           </div>
-          <div className="about-stat">
-            <Scissors size={20} strokeWidth={1.7} aria-hidden="true" />
-            <div><strong>{BARBER_PROFILE.cutsCompleted}</strong><span>Cuts completed · demo figure</span></div>
-          </div>
-          <p className="about-demo-note">Replace these sample figures with the barber's verified experience and work history.</p>
-        </div>
+        ) : null}
       </div>
     </motion.section>
   );

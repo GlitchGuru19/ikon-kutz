@@ -7,7 +7,9 @@
 
 import { Clock3, Instagram, MapPin, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
-import { BARBER_PROFILE, BARBER_SOCIAL_LINKS } from "@/data/demoData";
+import { BARBER_IDENTITY, getWhatsAppUrl } from "@/config/barber";
+import { useBarberProfile } from "@/shared/BarberProfileProvider";
+import { TikTokIcon } from "@/ui/TikTokIcon";
 
 /**
  * Purpose: Displays the shared footer used by the public customer pages.
@@ -16,6 +18,8 @@ import { BARBER_PROFILE, BARBER_SOCIAL_LINKS } from "@/data/demoData";
  * Output/Returns: Footer markup containing opening hours, location, and social contact methods.
  */
 export function Footer() {
+  const { profile } = useBarberProfile();
+  const whatsappUrl = getWhatsAppUrl(profile.whatsapp_phone);
   // Uses the current calendar year so the copyright line does not need manual edits each January.
   const currentYear = new Date().getFullYear();
 
@@ -32,32 +36,33 @@ export function Footer() {
 
         <div className="footer-detail">
           <span className="footer-label">Find us</span>
-          <p><MapPin size={17} strokeWidth={1.8} /> {BARBER_PROFILE.location}</p>
+          <p><MapPin size={17} strokeWidth={1.8} /> {BARBER_IDENTITY.location}</p>
         </div>
 
-        <div className="footer-detail">
-          <span className="footer-label">Opening hours</span>
-          <p><Clock3 size={17} strokeWidth={1.8} /> {BARBER_PROFILE.hours}</p>
-        </div>
+        {profile.opening_hours_text ? (
+          <div className="footer-detail">
+            <span className="footer-label">Opening hours</span>
+            <p><Clock3 size={17} strokeWidth={1.8} /> {profile.opening_hours_text}</p>
+          </div>
+        ) : null}
 
         <div className="footer-detail footer-socials">
           <span className="footer-label">Get in touch</span>
-          {/* The real barber URLs are intentionally blank until the owner supplies the correct contact details. */}
-          {BARBER_SOCIAL_LINKS.whatsapp ? (
-            <a href={BARBER_SOCIAL_LINKS.whatsapp} target="_blank" rel="noreferrer">
+          {whatsappUrl ? (
+            <a href={whatsappUrl} target="_blank" rel="noreferrer">
               <MessageCircle size={17} strokeWidth={1.8} /> WhatsApp
             </a>
-          ) : (
-            <span className="footer-contact-placeholder"><MessageCircle size={17} strokeWidth={1.8} /> WhatsApp <small>Link to add</small></span>
-          )}
-          {/* This branch becomes a working Instagram link as soon as its real profile URL is entered in demoData.ts. */}
-          {BARBER_SOCIAL_LINKS.instagram ? (
-            <a href={BARBER_SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer">
+          ) : null}
+          {profile.instagram_url ? (
+            <a href={profile.instagram_url} target="_blank" rel="noreferrer">
               <Instagram size={17} strokeWidth={1.8} /> Instagram
             </a>
-          ) : (
-            <span className="footer-contact-placeholder"><Instagram size={17} strokeWidth={1.8} /> Instagram <small>Link to add</small></span>
-          )}
+          ) : null}
+          {profile.tiktok_url ? (
+            <a href={profile.tiktok_url} target="_blank" rel="noreferrer" aria-label="IkonKutz on TikTok">
+              <TikTokIcon size={17} /> TikTok
+            </a>
+          ) : null}
         </div>
       </div>
 

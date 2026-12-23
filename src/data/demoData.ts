@@ -35,22 +35,6 @@ export interface BookingDateOption {
 }
 
 /**
- * Purpose: Holds the sample business details shown in the landing page and footer.
- * Why: One object makes it easy to replace the illustrative values with verified barber details later.
- * Inputs/Props: No runtime input; update these values when the barber confirms their profile.
- * Output/Returns: A constant object containing visible barber profile placeholders.
- */
-export const BARBER_PROFILE = {
-  name: "IkonKutz",
-  rating: "4.9 / 5",
-  ratingNote: "sample rating",
-  location: "Location to be confirmed",
-  hours: "08:00–17:30 · sample hours",
-  experience: "5+",
-  cutsCompleted: "2,000+",
-} as const;
-
-/**
  * Purpose: Stores the sample service menu displayed on the website.
  * Why: The UI can be completed and tested before the barber's final menu is connected to a database.
  * Inputs/Props: No runtime input; replace each example price and description with the barber's confirmed offer.
@@ -86,17 +70,6 @@ export const BARBER_SERVICES: BarberService[] = [
     description: "A fresh haircut paired with a detailed beard tidy.",
   },
 ];
-
-/**
- * Purpose: Stores the barber's external contact links while the real profiles are still unknown.
- * Why: The footer can show the expected contact methods without inventing phone numbers or social handles.
- * Inputs/Props: No runtime input; add a real WhatsApp URL and Instagram profile URL before launch.
- * Output/Returns: An object whose empty strings tell the footer to show non-clickable setup placeholders.
- */
-export const BARBER_SOCIAL_LINKS = {
-  whatsapp: "",
-  instagram: "",
-} as const;
 
 /**
  * Purpose: Stores example booked times for each day in the seven-day date picker.

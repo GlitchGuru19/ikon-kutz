@@ -8,6 +8,9 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { getWhatsAppUrl } from "@/config/barber";
+import { useBarberProfile } from "@/shared/BarberProfileProvider";
+import { TikTokIcon } from "@/ui/TikTokIcon";
 
 /**
  * Purpose: Displays the sticky mobile-first navigation for the public booking website.
@@ -19,6 +22,8 @@ export function Navbar() {
   // Stores whether the narrow-screen navigation is expanded; tapping the menu button switches this value.
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const { profile } = useBarberProfile();
+  const whatsappUrl = getWhatsAppUrl(profile.whatsapp_phone);
 
   // Closes the mobile menu after route navigation so a customer never lands on a new page behind an open menu.
   useEffect(() => {
@@ -82,6 +87,16 @@ export function Navbar() {
           <a href="/#about" onClick={handleMenuClose}>
             About
           </a>
+          {whatsappUrl ? (
+            <a href={whatsappUrl} target="_blank" rel="noreferrer" onClick={handleMenuClose}>
+              WhatsApp
+            </a>
+          ) : null}
+          {profile.tiktok_url ? (
+            <a className="nav-social-link" href={profile.tiktok_url} target="_blank" rel="noreferrer" aria-label="IkonKutz on TikTok">
+              <TikTokIcon /> TikTok
+            </a>
+          ) : null}
         </nav>
 
         <Link className="button button-primary header-book-button" to="/book" onClick={handleMenuClose}>

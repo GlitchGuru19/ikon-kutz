@@ -172,3 +172,36 @@ export async function createBooking(
     status: row.status,
   };
 }
+
+/**
+ * Purpose: Whether a day can be booked.
+ * "open" = free times exist, "full" = barber works but nothing is left, "closed" = day off.
+ */
+export type DayStatus = "open" | "full" | "closed";
+
+export interface BookableDay {
+  /** Local calendar date, "YYYY-MM-DD". */
+  date: string;
+  status: DayStatus;
+}
+
+interface BookableDayRow {
+  day_date: string;
+  day_status: DayStatus;
+}
+
+/**
+ * Purpose: Fetch the status of every day in the booking window.
+ * Why: Powers the dates-first screen so customers can see which days he is free.
+ */
+export async function getBookableDays(): Promise<BookableDay[]> {
+  const { data, error } = await supabase.rpc("get_bookable_days");
+
+  if (error) {
+    throw toBookingError(error);
+  }
+
+  const rows = (data ?? []) as BookableDayRow[];
+
+  return rows.map((row) => ({ date: row.day_date, status: row.day_status }));
+}

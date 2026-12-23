@@ -1,108 +1,218 @@
 /**
- * TEMPORARY test page for the Supabase booking functions. Remove before launch.
- * Shows real availability for tomorrow and lets you create TEST bookings.
+ * Purpose: TEMPORARY developer page for checking the Supabase booking functions.
+ * Why: Shows the same dates-first flow and styling as /book on a single screen, with
+ * a button that creates a real TEST booking so each database function can be verified.
+ * Remove this page (and its route in router.tsx) before launch.
  */
 
-import { useMemo, useState } from "react";
-import { useServices } from "@/hooks/useServices";
+import { useState } from "react";
+import { Check, CircleAlert } from "lucide-react";
+
+import { formatBookingDate, formatKwacha } from "@/data/demoData";
 import { useAvailableSlots } from "@/hooks/useAvailableSlots";
+import { useBookableDays } from "@/hooks/useBookableDays";
 import { useCreateBooking } from "@/hooks/useCreateBooking";
-import { toLocalDateKey } from "@/data/demoData";
+import { useServices } from "@/hooks/useServices";
 
 export default function SupabaseTestPage() {
   const { services, loading: servicesLoading, error: servicesError } = useServices();
-  const [serviceId, setServiceId] = useState<string | null>(null);
+  const { days, loading: daysLoading, error: daysError, refresh: refreshDays } =
+    useBookableDays();
 
-  // Tomorrow, as a "YYYY-MM-DD" local date.
-  const date = useMemo(() => {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    return toLocalDateKey(tomorrow);
-  }, []);
+  const [selectedDate, setSelectedDate] = useState("");
+  const [selectedServiceId, setSelectedServiceId] = useState("");
+  const [selectedTime, setSelectedTime] = useState("");
 
-  const { slots, loading, error, refresh } = useAvailableSlots(serviceId, date);
-  const { submit, submitting, error: bookingError, confirmation, reset } =
-    useCreateBooking();
+  const { slots, loading: slotsLoading, error: slotsError, refresh: refreshSlots } =
+    useAvailableSlots(selectedServiceId || null, selectedDate || null);
 
-  async function handleBook(time: string) {
-    if (!serviceId) return;
+  const { submit, submitting, error, confirmation, reset } = useCreateBooking();
 
-    const result = await submit({
-      serviceId,
-      date,
-      time,
+  // Creates a real TEST booking using fixed fake customer details.
+  async function handleCreateTestBooking() {
+    if (!selectedServiceId || !selectedDate || !selectedTime) return;
+
+    await submit({
+      serviceId: selectedServiceId,
+      date: selectedDate,
+      time: selectedTime,
       customerName: "Test Customer",
       customerPhone: "0971234567",
     });
 
-    // Reload the times after every attempt, success or failure.
-    refresh();
-    if (result) console.log("Booking saved:", result);
+    // Reload everything so the new booking shows up in times and day status.
+    setSelectedTime("");
+    refreshSlots();
+    refreshDays();
   }
 
   if (servicesLoading) return <p style={{ padding: 32 }}>Loading services...</p>;
   if (servicesError) return <p style={{ padding: 32 }}>Error: {servicesError}</p>;
 
   return (
-    <main style={{ padding: 32, maxWidth: 640 }}>
-      <h1>Supabase booking test</h1>
-      <p>Date being tested: <strong>{date}</strong> (tomorrow)</p>
+    <main className="page-main booking-page">
+      <div className="container booking-container">
+        <div className="booking-page-heading">
+          <span className="section-kicker">DEVELOPER TEST PAGE</span>
+          <h1>Supabase booking test</h1>
+          <p>Creates real TEST bookings for Test Customer (0971234567).</p>
+        </div>
 
-      <h2>1. Pick a service</h2>
-      {services.map((service) => (
-        <button
-          key={service.id}
-          onClick={() => { setServiceId(service.id); reset(); }}
-          style={{
-            display: "block", marginBottom: 8, padding: "8px 12px",
-            fontWeight: service.id === serviceId ? "bold" : "normal",
-          }}
-        >
-          {service.name} · {service.duration_minutes} min · K{service.price}
-        </button>
-      ))}
+        <div className="booking-form-panel">
+          {error ? (
+            <div className="booking-error" role="alert">
+              <CircleAlert size={18} strokeWidth={1.9} aria-hidden="true" />
+              <p>
+                {error.message} ({error.code})
+              </p>
+            </div>
+          ) : null}
 
-      {serviceId && (
-        <>
-          <h2>2. Times (click a free one to create a TEST booking)</h2>
-          {loading && <p>Loading times...</p>}
-          {error && <p style={{ color: "crimson" }}>{error}</p>}
-          {!loading && !error && slots.length === 0 && (
-            <p>No times for this day (closed, or not bookable).</p>
-          )}
+          {/* 1. Dates, from get_bookable_days */}
+          <div className="booking-step-content">
+            <div className="booking-step-heading">
+              <span className="section-kicker">1 · get_bookable_days</span>
+              <h2>Dates</h2>
+            </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {slots.map((slot) => (
-              <button
-                key={slot.time}
-                disabled={!slot.isAvailable || submitting}
-                onClick={() => handleBook(slot.time)}
-                style={{
-                  padding: "8px 12px",
-                  opacity: slot.isAvailable ? 1 : 0.35,
-                  textDecoration: slot.isAvailable ? "none" : "line-through",
-                }}
-              >
-                {slot.time}
-              </button>
-            ))}
+            {daysLoading ? <p className="booking-helper-text">Loading dates...</p> : null}
+            {daysError ? <p className="booking-helper-text">{daysError}</p> : null}
+
+            <div className="date-choice-grid">
+              {days.map((day) => {
+                const isOpen = day.status === "open";
+                const isSelected = selectedDate === day.date;
+                const date = new Date(`${day.date}T12:00:00`);
+
+                return (
+                  <button
+                    key={day.date}
+                    type="button"
+                    className={`date-choice${isSelected ? " is-selected" : ""}${isOpen ? "" : " is-unavailable"}`}
+                    disabled={!isOpen}
+                    onClick={() => {
+                      reset();
+                      setSelectedDate(day.date);
+                      setSelectedTime("");
+                    }}
+                  >
+                    <span>{new Intl.DateTimeFormat("en", { weekday: "short" }).format(date)}</span>
+                    <strong>{date.getDate()}</strong>
+                    <small>
+                      {isOpen
+                        ? new Intl.DateTimeFormat("en", { month: "short" }).format(date)
+                        : day.status === "full"
+                          ? "Full"
+                          : "Closed"}
+                    </small>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </>
-      )}
 
-      {submitting && <p>Saving booking...</p>}
-      {bookingError && (
-        <p style={{ color: "crimson" }}>
-          Booking failed ({bookingError.code}): {bookingError.message}
-        </p>
-      )}
-      {confirmation && (
-        <p style={{ color: "green" }}>
-          Saved! Reference {confirmation.reference}: {confirmation.serviceName},{" "}
-          {confirmation.date} {confirmation.time}-{confirmation.endTime}, K
-          {confirmation.price}
-        </p>
-      )}
+          {/* 2. Services */}
+          <div className="booking-step-content" style={{ marginTop: 32 }}>
+            <div className="booking-step-heading">
+              <span className="section-kicker">2 · services</span>
+              <h2>Service</h2>
+            </div>
+
+            <div className="service-choice-list">
+              {services.map((service) => {
+                const isSelected = selectedServiceId === service.id;
+
+                return (
+                  <button
+                    key={service.id}
+                    type="button"
+                    className={`service-choice${isSelected ? " is-selected" : ""}`}
+                    onClick={() => {
+                      reset();
+                      setSelectedServiceId(service.id);
+                      setSelectedTime("");
+                    }}
+                  >
+                    <span className="service-choice-indicator" aria-hidden="true">
+                      {isSelected ? <Check size={16} strokeWidth={2.2} /> : null}
+                    </span>
+                    <span className="service-choice-copy">
+                      <strong>{service.name}</strong>
+                      <small>{service.duration_minutes} minutes</small>
+                    </span>
+                    <strong className="service-choice-price">
+                      {formatKwacha(service.price)}
+                    </strong>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 3. Times, from get_available_slots */}
+          <div className="booking-step-content" style={{ marginTop: 32 }}>
+            <div className="booking-step-heading">
+              <span className="section-kicker">3 · get_available_slots</span>
+              <h2>Times</h2>
+              <p>
+                {selectedDate && selectedServiceId
+                  ? formatBookingDate(selectedDate)
+                  : "Choose a date and a service first."}
+              </p>
+            </div>
+
+            {slotsLoading ? <p className="booking-helper-text">Loading times...</p> : null}
+            {slotsError ? <p className="booking-helper-text">{slotsError}</p> : null}
+
+            <div className="time-slot-grid">
+              {slots.map((slot) => {
+                const isBooked = !slot.isAvailable;
+                const isSelected = selectedTime === slot.time;
+
+                return (
+                  <button
+                    key={slot.time}
+                    type="button"
+                    className={`time-slot${isBooked ? " is-booked" : ""}${isSelected ? " is-selected" : ""}`}
+                    disabled={isBooked}
+                    onClick={() => {
+                      reset();
+                      setSelectedTime(slot.time);
+                    }}
+                  >
+                    <span className="time-slot-time">{slot.time}</span>
+                    <small>{isBooked ? "Booked" : isSelected ? "Selected" : "Available"}</small>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 4. Create a real TEST booking */}
+          <div className="booking-form-actions" style={{ marginTop: 32 }}>
+            <span />
+            <button
+              className="button button-primary"
+              type="button"
+              disabled={!selectedTime || submitting}
+              onClick={handleCreateTestBooking}
+            >
+              {submitting ? "Booking..." : "Create TEST booking"}
+            </button>
+          </div>
+
+          {confirmation ? (
+            <div className="booking-reference">
+              <span>SAVED · REFERENCE</span>
+              <strong>{confirmation.reference}</strong>
+              <small>
+                {confirmation.serviceName} · {confirmation.date} · {confirmation.time} to{" "}
+                {confirmation.endTime} · {formatKwacha(confirmation.price)}
+              </small>
+            </div>
+          ) : null}
+        </div>
+      </div>
     </main>
   );
 }

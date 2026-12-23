@@ -8,7 +8,9 @@
 import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Clock3, MapPin, Star } from "lucide-react";
 import { Link } from "react-router-dom";
-import { BARBER_PROFILE } from "@/data/demoData";
+import { BARBER_IDENTITY, getWhatsAppUrl } from "@/config/barber";
+import { useBarberProfile } from "@/shared/BarberProfileProvider";
+import { TikTokIcon } from "@/ui/TikTokIcon";
 
 /**
  * Purpose: Displays the first section a customer sees on the IkonKutz homepage.
@@ -17,6 +19,9 @@ import { BARBER_PROFILE } from "@/data/demoData";
  * Output/Returns: Hero section markup with a short headline, primary CTA, profile facts, and photo placeholder.
  */
 export function HeroSection() {
+  const { profile } = useBarberProfile();
+  const whatsappUrl = getWhatsAppUrl(profile.whatsapp_phone);
+
   return (
     <motion.section
       className="hero-section"
@@ -39,23 +44,34 @@ export function HeroSection() {
             <Link className="text-link" to="/services">
               Explore services <ArrowRight size={17} strokeWidth={1.9} />
             </Link>
+            {whatsappUrl ? (
+              <a className="text-link" href={whatsappUrl} target="_blank" rel="noreferrer">Message on WhatsApp</a>
+            ) : null}
+            {profile.tiktok_url ? (
+              <a className="hero-social-link" href={profile.tiktok_url} target="_blank" rel="noreferrer" aria-label="IkonKutz on TikTok">
+                <TikTokIcon size={20} />
+              </a>
+            ) : null}
           </div>
 
           <div className="hero-facts" aria-label="Barber information">
             <div className="hero-fact">
-              <Star size={17} strokeWidth={1.8} aria-hidden="true" />
-              <span><strong>{BARBER_PROFILE.rating}</strong><small>{BARBER_PROFILE.ratingNote}</small></span>
-            </div>
-            <div className="hero-fact">
               <MapPin size={17} strokeWidth={1.8} aria-hidden="true" />
-              <span><strong>{BARBER_PROFILE.location}</strong><small>Location</small></span>
+              <span><strong>{BARBER_IDENTITY.location}</strong><small>Location</small></span>
             </div>
-            <div className="hero-fact">
-              <Clock3 size={17} strokeWidth={1.8} aria-hidden="true" />
-              <span><strong>{BARBER_PROFILE.hours}</strong><small>Opening hours</small></span>
-            </div>
+            {profile.rating !== null ? (
+              <div className="hero-fact">
+                <Star size={17} strokeWidth={1.8} aria-hidden="true" />
+                <span><strong>{profile.rating} / 5</strong><small>Rating</small></span>
+              </div>
+            ) : null}
+            {profile.opening_hours_text ? (
+              <div className="hero-fact">
+                <Clock3 size={17} strokeWidth={1.8} aria-hidden="true" />
+                <span><strong>{profile.opening_hours_text}</strong><small>Opening hours</small></span>
+              </div>
+            ) : null}
           </div>
-          <p className="demo-disclaimer">Profile details and rating above are illustrative placeholders.</p>
         </div>
 
         <div className="hero-photo-panel" role="img" aria-label="Placeholder for a real IkonKutz barber or barbershop photograph">
