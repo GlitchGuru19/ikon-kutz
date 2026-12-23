@@ -1772,3 +1772,83 @@ svg {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Real booking additions ---------- */
+
+/* Dates the barber is closed or fully booked (not selectable). */
+.date-choice:disabled,
+.date-choice.is-unavailable {
+  border-color: var(--booked);
+  background: var(--booked);
+  color: var(--booked-text);
+  cursor: not-allowed;
+}
+
+.date-choice:disabled:hover,
+.date-choice.is-unavailable:hover {
+  border-color: var(--booked);
+  color: var(--booked-text);
+}
+
+.date-choice.is-unavailable > span,
+.date-choice.is-unavailable strong,
+.date-choice.is-unavailable small {
+  color: var(--booked-text);
+}
+
+.date-choice.is-unavailable strong {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* Friendly error shown when a booking attempt fails. */
+.booking-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  border: 1px solid #e8c4bd;
+  border-radius: var(--radius-sm);
+  background: #fbefec;
+  color: #8a2f24;
+  padding: var(--space-4);
+}
+
+.booking-error svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.booking-error p {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* The booking reference on the confirmation screen. */
+.booking-reference {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin: var(--space-5) 0 0;
+  border: 1px dashed var(--blue);
+  border-radius: var(--radius-md);
+  background: var(--blue-soft);
+  padding: var(--space-4);
+}
+
+.booking-reference span {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.booking-reference strong {
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
