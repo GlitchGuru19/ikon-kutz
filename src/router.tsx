@@ -26,6 +26,10 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import("@/pages/BookingPage")).BookingPage }),
       },
       {
+        path: "privacy",
+        lazy: async () => ({ Component: (await import("@/pages/PrivacyPage")).PrivacyPage }),
+      },
+      {
         path: "admin",
         lazy: async () => ({ Component: (await import("@/pages/AdminBookingsPage")).AdminBookingsPage }),
       },

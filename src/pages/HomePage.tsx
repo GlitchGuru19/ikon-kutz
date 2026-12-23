@@ -5,8 +5,8 @@
  * Output/Returns: The hero, service preview, and about section in one responsive page.
  */
 
-import { useEffect } from "react";
 import { AboutSection } from "@/ui/AboutSection";
+import { FaqSection } from "@/ui/FaqSection";
 import { HeroSection } from "@/ui/HeroSection";
 import { ServicesSection } from "@/ui/ServicesSection";
 import { usePageMeta } from "@/lib/usePageMeta";
@@ -28,6 +28,7 @@ export function HomePage() {
       <HeroSection />
       <ServicesSection compact />
       <AboutSection />
+      <FaqSection />
     </>
   );
 }

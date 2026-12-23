@@ -37,6 +37,13 @@ export function Footer() {
         <div className="footer-detail">
           <span className="footer-label">Find us</span>
           <p><MapPin size={17} strokeWidth={1.8} /> {BARBER_IDENTITY.location}</p>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${BARBER_IDENTITY.location}, Zambia`)}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Get directions
+          </a>
         </div>
 
         {profile.opening_hours_text ? (
@@ -68,7 +75,7 @@ export function Footer() {
 
       <div className="container footer-bottom">
         <span>© {currentYear} IkonKutz. All rights reserved.</span>
-        <span>One barber. One booking at a time.</span>
+        <Link to="/privacy">Privacy policy</Link>
       </div>
     </footer>
   );

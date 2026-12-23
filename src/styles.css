@@ -2170,3 +2170,49 @@ svg {
   .admin-booking { grid-template-columns: 90px minmax(0, 1fr) auto; }
   .admin-booking-side { grid-column: auto; flex-direction: column; align-items: flex-end; }
 }
+
+/* ---------- Site essentials: sticky CTA, FAQ, legal pages ---------- */
+
+.sticky-book-cta { display: none; }
+
+@media (max-width: 719px) {
+  .sticky-book-cta {
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    border-top: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.96);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .sticky-book-cta .button { width: 100%; min-height: 48px; }
+  /* Keeps the footer from hiding behind the bar. */
+  .site-footer { padding-bottom: 76px; }
+}
+
+.faq-section { padding-block: 48px; }
+.faq-container { max-width: 720px; }
+.faq-list { display: grid; gap: var(--space-3); margin-top: var(--space-5); }
+.faq-list details {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: 0 var(--space-4);
+}
+.faq-list summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--navy);
+  font-weight: 800;
+}
+.faq-list p { margin: 0 0 var(--space-4); color: var(--muted); line-height: 1.6; }
+.faq-list a, .legal-container a { color: var(--blue-dark); font-weight: 700; text-decoration: underline; }
+
+.legal-page { padding-block: 40px; }
+.legal-container { max-width: 720px; }
+.legal-container h2 { margin: var(--space-6, 28px) 0 var(--space-2); font-size: 1.15rem; }
+.legal-container p { color: var(--text); line-height: 1.7; }

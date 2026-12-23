@@ -8,6 +8,7 @@
 import { Outlet } from "react-router-dom";
 import { Footer } from "@/ui/Footer";
 import { Navbar } from "@/ui/Navbar";
+import { StickyBookCta } from "@/ui/StickyBookCta";
 import { BarberProfileProvider } from "@/shared/BarberProfileProvider";
 
 /**
@@ -25,6 +26,7 @@ export function AppLayout() {
           <Outlet />
         </div>
         <Footer />
+        <StickyBookCta />
       </div>
     </BarberProfileProvider>
   );
