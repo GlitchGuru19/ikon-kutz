@@ -11,6 +11,9 @@ import { Link } from "react-router-dom";
 import { formatKwacha } from "@/data/demoData";
 import { ScissorsLoader } from "@/ui/ScissorsLoader";
 import { useServices } from "@/hooks/useServices";
+import { useServiceImages } from "@/hooks/useServiceImages";
+import { serviceImageUrl } from "@/lib/serviceImages";
+import type { ServiceImage } from "@/lib/serviceImages";
 import type { Service } from "@/lib/services";
 
 interface ServicesSectionProps {
@@ -25,12 +28,26 @@ interface ServicesSectionProps {
  * Inputs/Props: One service record returned by Supabase.
  * Output/Returns: An article containing service information and its booking link.
  */
-function ServiceRow({ service }: { service: Service }) {
+function ServiceRow({ service, photos }: { service: Service; photos: ServiceImage[] }) {
   return (
     <article className="service-row">
       <div className="service-row-main">
         <h3>{service.name}</h3>
         <p>{service.description}</p>
+
+        {photos.length > 0 ? (
+          <div className="service-photos">
+            {photos.map((photo) => (
+              <img
+                key={photo.id}
+                src={serviceImageUrl(photo.image_path)}
+                alt={`${service.name} example`}
+                loading="lazy"
+                decoding="async"
+              />
+            ))}
+          </div>
+        ) : null}
 
         <span className="service-duration">
           <Clock3 size={14} strokeWidth={1.8} />
@@ -62,6 +79,7 @@ export function ServicesSection({
 }: ServicesSectionProps) {
   // Retrieves the same active service records that the booking flow will use.
   const { services, loading, error } = useServices();
+  const serviceImages = useServiceImages();
 
   // Limits the homepage preview to three services.
   const visibleServices = compact ? services.slice(0, 3) : services;
@@ -104,7 +122,7 @@ export function ServicesSection({
             </p>
           ) : (
             visibleServices.map((service) => (
-              <ServiceRow key={service.id} service={service} />
+              <ServiceRow key={service.id} service={service} photos={serviceImages[service.id] ?? []} />
             ))
           )}
         </div>

@@ -75,7 +75,10 @@ export function Footer() {
 
       <div className="container footer-bottom">
         <span>© {currentYear} IkonKutz. All rights reserved.</span>
-        <Link to="/privacy">Privacy policy</Link>
+        <span className="footer-links">
+          <Link to="/manage">Cancel a booking</Link>
+          <Link to="/privacy">Privacy policy</Link>
+        </span>
       </div>
     </footer>
   );

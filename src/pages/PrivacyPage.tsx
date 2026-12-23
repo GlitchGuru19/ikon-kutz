@@ -6,9 +6,43 @@
  * adjust it if the business practices change.
  */
 
+import { Link } from "react-router-dom";
+import { Ban, Eye, Lock, UserRound } from "lucide-react";
+
 import { BARBER_IDENTITY } from "@/config/barber";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { useBarberProfile } from "@/shared/BarberProfileProvider";
+
+const SECTIONS: { title: string; body: string }[] = [
+  {
+    title: "What we collect",
+    body: "When you book, we collect your name, your phone number, and the service, date and time you chose. We do not ask for your email, address or payment details.",
+  },
+  {
+    title: "Why we collect it",
+    body: "Only to manage your appointment: to reserve your time, to identify your booking, and so the barber can contact you about it.",
+  },
+  {
+    title: "Who can see it",
+    body: "Only the barber, through a private login. Other customers cannot see your details. We do not sell your information or share it for advertising.",
+  },
+  {
+    title: "Where it is stored",
+    body: "Your booking is stored securely with our database provider, Supabase. Access is restricted so that only the barber can read bookings.",
+  },
+  {
+    title: "How long we keep it",
+    body: "We keep booking records for as long as they are needed to run the business, then delete them.",
+  },
+  {
+    title: "Photos of our work",
+    body: "Photos in our gallery are shown only with the customer's permission, and can be removed on request.",
+  },
+  {
+    title: "Cookies and tracking",
+    body: "This site does not use advertising cookies or tracking tools. If that changes, this page will be updated first.",
+  },
+];
 
 export function PrivacyPage() {
   usePageMeta(
@@ -22,58 +56,55 @@ export function PrivacyPage() {
   return (
     <main className="page-main legal-page">
       <div className="container legal-container">
-        <span className="section-kicker">PRIVACY</span>
-        <h1>Privacy policy</h1>
-        <p className="admin-muted">Last updated: 23 December 2026</p>
+        <header className="legal-hero">
+          <span className="section-kicker">PRIVACY</span>
+          <h1>Your details, handled with care.</h1>
+          <p className="legal-lead">
+            We keep this simple: we only ask for what we need to look after your appointment.
+          </p>
+          <p className="admin-muted">Last updated: 23 December 2026</p>
+        </header>
 
-        <h2>What we collect</h2>
-        <p>
-          When you book, we collect your name, your phone number, and the service,
-          date and time you chose. We do not ask for your email, address or payment
-          details.
-        </p>
+        <section className="legal-glance" aria-label="The short version">
+          <div>
+            <UserRound size={20} strokeWidth={1.8} aria-hidden="true" />
+            <strong>Just two details</strong>
+            <span>Your name and phone number.</span>
+          </div>
+          <div>
+            <Lock size={20} strokeWidth={1.8} aria-hidden="true" />
+            <strong>Private</strong>
+            <span>Only the barber can see bookings.</span>
+          </div>
+          <div>
+            <Ban size={20} strokeWidth={1.8} aria-hidden="true" />
+            <strong>Never sold</strong>
+            <span>No ads and no sharing for marketing.</span>
+          </div>
+          <div>
+            <Eye size={20} strokeWidth={1.8} aria-hidden="true" />
+            <strong>You are in control</strong>
+            <span>Ask us to fix or delete your details any time.</span>
+          </div>
+        </section>
 
-        <h2>Why we collect it</h2>
-        <p>
-          Only to manage your appointment: to reserve your time, to identify your
-          booking, and so the barber can contact you about it.
-        </p>
+        <ol className="legal-sections">
+          {SECTIONS.map((section) => (
+            <li key={section.title}>
+              <h2>{section.title}</h2>
+              <p>{section.body}</p>
+            </li>
+          ))}
 
-        <h2>Who can see it</h2>
-        <p>
-          Only the barber, through a private login. Other customers cannot see your
-          details. We do not sell your information or share it for advertising.
-        </p>
-
-        <h2>Where it is stored</h2>
-        <p>
-          Your booking is stored securely with our database provider, Supabase. Access
-          is restricted so that only the barber can read bookings.
-        </p>
-
-        <h2>How long we keep it</h2>
-        <p>
-          We keep booking records for as long as they are needed to run the business,
-          then delete them.
-        </p>
-
-        <h2>Photos of our work</h2>
-        <p>
-          Photos in our gallery are shown only with the customer's permission, and
-          can be removed on request.
-        </p>
-
-        <h2>Your choices</h2>
-        <p>
-          You can ask us to correct or delete your details at any time. Message or
-          call {contact} and give your booking reference.
-        </p>
-
-        <h2>Cookies and tracking</h2>
-        <p>
-          This site does not use advertising cookies or tracking tools. If that
-          changes, this page will be updated.
-        </p>
+          <li>
+            <h2>Your choices</h2>
+            <p>
+              You can ask us to correct or delete your details at any time. Message or call{" "}
+              <a href={`tel:${contact.replace(/\s/g, "")}`}>{contact}</a> and give your booking
+              reference. You can also <Link to="/manage">cancel a booking online</Link>.
+            </p>
+          </li>
+        </ol>
       </div>
     </main>
   );

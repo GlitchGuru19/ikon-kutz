@@ -138,12 +138,17 @@ export function AdminGate({ title, children }: AdminGateProps) {
         <header className="admin-header">
           <nav className="admin-nav" aria-label="Admin sections">
             <NavLink to="/admin" end>Bookings</NavLink>
+            <NavLink to="/admin/schedule">Schedule</NavLink>
+            <NavLink to="/admin/services">Services</NavLink>
             <NavLink to="/admin/gallery">Gallery</NavLink>
             <NavLink to="/admin/profile">Profile</NavLink>
           </nav>
-          <button className="button button-text" type="button" onClick={handleSignOut}>
-            Sign out
-          </button>
+          <div className="admin-header-actions">
+            <Link className="button button-text" to="/">View site</Link>
+            <button className="button button-text" type="button" onClick={handleSignOut}>
+              Sign out
+            </button>
+          </div>
         </header>
 
         {children}

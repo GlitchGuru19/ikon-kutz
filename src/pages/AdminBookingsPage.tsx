@@ -7,12 +7,15 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Phone, RefreshCw } from "lucide-react";
+import type { FormEvent } from "react";
+import { Phone, Plus, RefreshCw } from "lucide-react";
 
 import { AdminGate } from "@/shared/AdminGate";
 import { supabase } from "@/lib/supabase";
 import { formatKwacha } from "@/data/demoData";
 import { ScissorsLoader } from "@/ui/ScissorsLoader";
+import { useServices } from "@/hooks/useServices";
+import { BookingError, UNEXPECTED_ERROR_MESSAGE, adminCreateBooking } from "@/lib/bookings";
 
 type BookingStatus = "pending" | "confirmed" | "cancelled" | "completed" | "no_show";
 type Tab = "today" | "upcoming" | "past";
@@ -62,6 +65,134 @@ const STATUS_LABEL: Record<BookingStatus, string> = {
   completed: "Completed",
   no_show: "No-show",
 };
+
+
+/** Adds days to a "YYYY-MM-DD" key. */
+function addDays(key: string, days: number): string {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/** Cancelled and no-show bookings do not count towards numbers or income. */
+const counts = (b: AdminBooking) => b.status === "confirmed" || b.status === "pending" || b.status === "completed";
+
+function StatsRow({ bookings }: { bookings: AdminBooking[] }) {
+  const today = dayKey(new Date().toISOString());
+  const weekEnd = addDays(today, 6);
+  const monthPrefix = today.slice(0, 7);
+
+  const todayCount = bookings.filter((b) => counts(b) && dayKey(b.starts_at) === today).length;
+  const week = bookings.filter((b) => counts(b) && dayKey(b.starts_at) >= today && dayKey(b.starts_at) <= weekEnd);
+  const weekIncome = week.reduce((sum, b) => sum + Number(b.price), 0);
+  const monthIncome = bookings
+    .filter((b) => b.status === "completed" && dayKey(b.starts_at).startsWith(monthPrefix))
+    .reduce((sum, b) => sum + Number(b.price), 0);
+
+  const cards = [
+    { label: "Today", value: String(todayCount), hint: "bookings" },
+    { label: "Next 7 days", value: String(week.length), hint: "bookings" },
+    { label: "Expected", value: formatKwacha(weekIncome), hint: "next 7 days" },
+    { label: "Earned", value: formatKwacha(monthIncome), hint: "completed this month" },
+  ];
+
+  return (
+    <div className="admin-stats">
+      {cards.map((card) => (
+        <div className="admin-stat" key={card.label}>
+          <span>{card.label}</span>
+          <strong>{card.value}</strong>
+          <small>{card.hint}</small>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Lets the barber add a booking for someone who called or walked in. */
+function WalkInForm({ onAdded }: { onAdded: () => Promise<void> }) {
+  const { services } = useServices();
+  const [open, setOpen] = useState(false);
+  const [serviceId, setServiceId] = useState("");
+  const [date, setDate] = useState(dayKey(new Date().toISOString()));
+  const [time, setTime] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await adminCreateBooking({
+        serviceId: serviceId || services[0]?.id || "",
+        date,
+        time,
+        customerName: name,
+        customerPhone: phone.replace(/[^\d+]/g, ""),
+      });
+      setMessage(`Booked ${result.time} on ${result.date} (${result.reference}).`);
+      setName("");
+      setPhone("");
+      setTime("");
+      await onAdded();
+    } catch (err) {
+      setMessage(err instanceof BookingError ? err.message : UNEXPECTED_ERROR_MESSAGE);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="admin-walkin">
+      <button className="button button-outline" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Plus size={16} strokeWidth={1.9} />
+        Add a walk-in or phone booking
+      </button>
+
+      {open ? (
+        <form className="booking-fields gallery-form" onSubmit={handleSubmit}>
+          <label className="booking-field" htmlFor="walkin-service">
+            <span>Service</span>
+            <select id="walkin-service" className="admin-select" value={serviceId || services[0]?.id || ""} onChange={(e) => setServiceId(e.target.value)}>
+              {services.map((service) => (
+                <option key={service.id} value={service.id}>{service.name} ({service.duration_minutes} min)</option>
+              ))}
+            </select>
+          </label>
+
+          <div className="admin-service-numbers">
+            <label className="booking-field" htmlFor="walkin-date">
+              <span>Date</span>
+              <input id="walkin-date" type="date" value={date} min={dayKey(new Date().toISOString())} onChange={(e) => setDate(e.target.value)} required />
+            </label>
+            <label className="booking-field" htmlFor="walkin-time">
+              <span>Start time</span>
+              <input id="walkin-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} required />
+            </label>
+          </div>
+
+          <label className="booking-field" htmlFor="walkin-name">
+            <span>Customer name</span>
+            <input id="walkin-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} required />
+          </label>
+          <label className="booking-field" htmlFor="walkin-phone">
+            <span>Phone number</span>
+            <input id="walkin-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+          </label>
+
+          {message ? <p className="admin-muted" role="status">{message}</p> : null}
+
+          <button className="button button-primary" type="submit" disabled={busy || !time || services.length === 0}>
+            {busy ? "Adding..." : "Add booking"}
+          </button>
+        </form>
+      ) : null}
+    </div>
+  );
+}
 
 function BookingsList() {
   const [bookings, setBookings] = useState<AdminBooking[]>([]);
@@ -139,6 +270,10 @@ function BookingsList() {
           Refresh
         </button>
       </div>
+
+      <StatsRow bookings={bookings} />
+
+      <WalkInForm onAdded={load} />
 
       <div className="admin-tabs" role="tablist" aria-label="Booking period">
         {(["today", "upcoming", "past"] as Tab[]).map((name) => (

@@ -11,6 +11,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { getWhatsAppUrl } from "@/config/barber";
 import { useBarberProfile } from "@/shared/BarberProfileProvider";
 import { TikTokIcon } from "@/ui/TikTokIcon";
+import { useAdminSession } from "@/shared/useAdminSession";
 
 /**
  * Purpose: Displays the sticky mobile-first navigation for the public booking website.
@@ -23,6 +24,7 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const { profile } = useBarberProfile();
+  const { isAdmin } = useAdminSession();
   const whatsappUrl = getWhatsAppUrl(profile.whatsapp_phone);
 
   // Closes the mobile menu after route navigation so a customer never lands on a new page behind an open menu.
@@ -87,6 +89,11 @@ export function Navbar() {
           <a href="/#about" onClick={handleMenuClose}>
             About
           </a>
+          {isAdmin ? (
+            <NavLink to="/admin" onClick={handleMenuClose}>
+              Admin
+            </NavLink>
+          ) : null}
           {whatsappUrl ? (
             <a href={whatsappUrl} target="_blank" rel="noreferrer" onClick={handleMenuClose}>
               WhatsApp

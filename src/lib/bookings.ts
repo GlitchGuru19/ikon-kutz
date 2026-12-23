@@ -205,3 +205,69 @@ export async function getBookableDays(): Promise<BookableDay[]> {
 
   return rows.map((row) => ({ date: row.day_date, status: row.day_status }));
 }
+/**
+ * Purpose: What the customer sees after cancelling their own booking.
+ */
+export interface CancelledBooking {
+  reference: string;
+  serviceName: string;
+  date: string;
+  time: string;
+}
+
+interface CancelledBookingRow {
+  reference: string;
+  service_name: string;
+  date: string;
+  time: string;
+}
+
+/**
+ * Purpose: Lets a customer cancel with their reference and phone number (no login).
+ * Why: Saves the barber phone calls. The database checks both values and refuses
+ * cancellations within 2 hours of the appointment.
+ */
+export async function cancelBooking(reference: string, phone: string): Promise<CancelledBooking> {
+  const { data, error } = await supabase.rpc("cancel_booking", {
+    p_reference: reference,
+    p_phone: phone,
+  });
+
+  if (error) throw toBookingError(error);
+
+  const row = data as CancelledBookingRow | null;
+  if (!row || !row.reference) throw new BookingError("UNKNOWN", UNEXPECTED_ERROR_MESSAGE);
+
+  return { reference: row.reference, serviceName: row.service_name, date: row.date, time: row.time };
+}
+
+/**
+ * Purpose: Lets the signed-in barber add a walk-in or phone booking.
+ * Why: Keeps the time blocked so online customers cannot book over it.
+ * Only admins can call this successfully (checked inside the database).
+ */
+export async function adminCreateBooking(input: CreateBookingInput): Promise<BookingConfirmation> {
+  const { data, error } = await supabase.rpc("admin_create_booking", {
+    p_service_id: input.serviceId,
+    p_date: input.date,
+    p_time: input.time,
+    p_customer_name: input.customerName,
+    p_customer_phone: input.customerPhone,
+  });
+
+  if (error) throw toBookingError(error);
+
+  const row = data as { reference: string; service_name: string; date: string; time: string } | null;
+  if (!row || !row.reference) throw new BookingError("UNKNOWN", UNEXPECTED_ERROR_MESSAGE);
+
+  return {
+    reference: row.reference,
+    serviceName: row.service_name,
+    price: 0,
+    durationMinutes: 0,
+    date: row.date,
+    time: row.time,
+    endTime: "",
+    status: "confirmed",
+  };
+}

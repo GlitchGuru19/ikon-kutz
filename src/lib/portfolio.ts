@@ -46,7 +46,7 @@ export async function getAllPortfolio(): Promise<PortfolioItem[]> {
 }
 
 /** Shrinks a photo to at most 1600px on its longest side, as JPEG. */
-async function shrinkImage(file: File): Promise<Blob> {
+export async function shrinkImage(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
@@ -61,6 +61,23 @@ async function shrinkImage(file: File): Promise<Blob> {
       0.82,
     );
   });
+}
+
+/**
+ * Shrinks and uploads one image to the public photo bucket.
+ * Returns the stored file path, or throws a readable error.
+ */
+export async function uploadPhotoFile(file: File): Promise<string> {
+  const blob = await shrinkImage(file);
+  const path = `${crypto.randomUUID()}.jpg`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg" });
+  if (error) throw new Error("Upload failed. Please try again.");
+  return path;
+}
+
+/** Removes a stored photo file (best effort). */
+export async function removePhotoFile(path: string): Promise<void> {
+  await supabase.storage.from(BUCKET).remove([path]);
 }
 
 /**

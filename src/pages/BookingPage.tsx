@@ -839,6 +839,10 @@ export function BookingPage() {
           ) : null}
         </div>
 
+        <p className="confirmation-note">
+          Need to cancel? <Link to="/manage">Cancel with your reference</Link>.
+        </p>
+
         <button
           className="button button-primary confirmation-reset-button"
           type="button"

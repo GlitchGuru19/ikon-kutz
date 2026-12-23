@@ -52,8 +52,9 @@ export function FaqSection() {
           <details>
             <summary>Can I change or cancel my booking?</summary>
             <p>
-              Call or message the barber and give your reference number. Your details
-              are only used to manage your appointment, see our{" "}
+              You can <Link to="/manage">cancel online</Link> with your reference and phone
+              number up to 2 hours before. To change the time, cancel and book a new one.
+              Your details are only used to manage your appointment, see our{" "}
               <Link to="/privacy">privacy policy</Link>.
             </p>
           </details>
