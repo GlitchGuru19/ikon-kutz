@@ -11,6 +11,7 @@ import { AppLayout } from "@/shared/AppLayout";
 import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { RouteErrorPage } from "@/pages/RouteErrorPage";
+import { ADMIN_BASE } from "@/config/admin";
 
 export const router = createBrowserRouter([
   {
@@ -32,11 +33,11 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import("@/pages/ManageBookingPage")).ManageBookingPage }),
       },
       {
-        path: "admin/schedule",
+        path: `${ADMIN_BASE}/schedule`,
         lazy: async () => ({ Component: (await import("@/pages/AdminSchedulePage")).AdminSchedulePage }),
       },
       {
-        path: "admin/services",
+        path: `${ADMIN_BASE}/services`,
         lazy: async () => ({ Component: (await import("@/pages/AdminServicesPage")).AdminServicesPage }),
       },
       {
@@ -44,23 +45,23 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import("@/pages/PrivacyPage")).PrivacyPage }),
       },
       {
-        path: "admin",
+        path: ADMIN_BASE,
         lazy: async () => ({ Component: (await import("@/pages/AdminBookingsPage")).AdminBookingsPage }),
       },
       {
-        path: "admin/money",
+        path: `${ADMIN_BASE}/money`,
         lazy: async () => ({ Component: (await import("@/pages/AdminMoneyPage")).AdminMoneyPage }),
       },
       {
-        path: "admin/members",
+        path: `${ADMIN_BASE}/members`,
         lazy: async () => ({ Component: (await import("@/pages/AdminMembersPage")).AdminMembersPage }),
       },
       {
-        path: "admin/gallery",
+        path: `${ADMIN_BASE}/gallery`,
         lazy: async () => ({ Component: (await import("@/pages/AdminGalleryPage")).AdminGalleryPage }),
       },
       {
-        path: "admin/profile",
+        path: `${ADMIN_BASE}/profile`,
         lazy: async () => ({
           Component: (await import("@/pages/BarberProfileSettingsPage")).BarberProfileSettingsPage,
         }),

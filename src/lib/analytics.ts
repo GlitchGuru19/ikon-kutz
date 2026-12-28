@@ -6,6 +6,8 @@
  * a customer's name or phone number, only anonymous counts of what happened.
  */
 
+import { isAdminPath } from "@/config/admin";
+
 type PostHogClient = typeof import("posthog-js").default;
 
 const KEY = import.meta.env.VITE_POSTHOG_KEY as string | undefined;
@@ -18,9 +20,10 @@ let loading: Promise<PostHogClient | null> | null = null;
 let optedOut = false;
 
 // Pages that are never tracked (the barber's own tools and the dev test page).
-const IGNORED_PREFIXES = ["/admin", "/supabase-test"];
+const IGNORED_PREFIXES = ["/supabase-test"];
 
 function isIgnoredPath(path: string): boolean {
+  if (isAdminPath(path)) return true;
   return IGNORED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 

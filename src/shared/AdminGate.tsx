@@ -14,6 +14,7 @@ import type { Session } from "@supabase/supabase-js";
 
 import { supabase } from "@/lib/supabase";
 import { usePageMeta } from "@/lib/usePageMeta";
+import { adminPath } from "@/config/admin";
 
 interface AdminGateProps {
   title: string;
@@ -29,6 +30,15 @@ export function AdminGate({ title, children }: AdminGateProps) {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Tells search engines never to list admin pages (without naming the private address in robots.txt).
+  useEffect(() => {
+    const tag = document.createElement("meta");
+    tag.name = "robots";
+    tag.content = "noindex, nofollow";
+    document.head.appendChild(tag);
+    return () => tag.remove();
+  }, []);
 
   // Keeps the page in sync with the current Supabase session.
   useEffect(() => {
@@ -137,13 +147,13 @@ export function AdminGate({ title, children }: AdminGateProps) {
       <div className="container admin-container">
         <header className="admin-header">
           <nav className="admin-nav" aria-label="Admin sections">
-            <NavLink to="/admin" end>Bookings</NavLink>
-            <NavLink to="/admin/money">Money</NavLink>
-            <NavLink to="/admin/members">Members</NavLink>
-            <NavLink to="/admin/schedule">Schedule</NavLink>
-            <NavLink to="/admin/services">Services</NavLink>
-            <NavLink to="/admin/gallery">Gallery</NavLink>
-            <NavLink to="/admin/profile">Profile</NavLink>
+            <NavLink to={adminPath()} end>Bookings</NavLink>
+            <NavLink to={adminPath("money")}>Money</NavLink>
+            <NavLink to={adminPath("members")}>Members</NavLink>
+            <NavLink to={adminPath("schedule")}>Schedule</NavLink>
+            <NavLink to={adminPath("services")}>Services</NavLink>
+            <NavLink to={adminPath("gallery")}>Gallery</NavLink>
+            <NavLink to={adminPath("profile")}>Profile</NavLink>
           </nav>
           <div className="admin-header-actions">
             <Link className="button button-text" to="/">View site</Link>

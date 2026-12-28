@@ -6,11 +6,12 @@
 
 import { Link, useLocation } from "react-router-dom";
 import { CalendarCheck } from "lucide-react";
+import { isAdminPath } from "@/config/admin";
 
 export function StickyBookCta() {
   const { pathname } = useLocation();
 
-  if (pathname.startsWith("/book") || pathname.startsWith("/admin") || pathname.startsWith("/supabase-test")) {
+  if (pathname.startsWith("/book") || isAdminPath(pathname) || pathname.startsWith("/supabase-test")) {
     return null;
   }
 

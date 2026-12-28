@@ -16,3 +16,10 @@ your project is in the EU) to `.env.local` to turn it on. With no key the app se
 nothing and PostHog is never downloaded. Only anonymous events are sent
 (page views, booking steps reached, booking confirmed/failed/cancelled); names and
 phone numbers are never sent, and anyone signed in as admin is excluded.
+
+### Private admin address (optional)
+
+Set `VITE_ADMIN_PATH` (for example `kutz-7f3q9x`) in `.env.local`, and in the hosting
+settings, to move the admin area away from `/admin`. Then `/admin` shows "page not found"
+and the barber signs in at `/kutz-7f3q9x`. Use your own random value and do not commit it.
+This is an extra layer only; sign-in and the database rules are what protect the data.

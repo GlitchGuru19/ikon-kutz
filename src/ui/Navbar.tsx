@@ -12,6 +12,7 @@ import { getWhatsAppUrl } from "@/config/barber";
 import { useBarberProfile } from "@/shared/BarberProfileProvider";
 import { TikTokIcon } from "@/ui/TikTokIcon";
 import { useAdminSession } from "@/shared/useAdminSession";
+import { adminPath } from "@/config/admin";
 
 /**
  * Purpose: Displays the sticky mobile-first navigation for the public booking website.
@@ -90,7 +91,7 @@ export function Navbar() {
             About
           </a>
           {isAdmin ? (
-            <NavLink to="/admin" onClick={handleMenuClose}>
+            <NavLink to={adminPath()} onClick={handleMenuClose}>
               Admin
             </NavLink>
           ) : null}
