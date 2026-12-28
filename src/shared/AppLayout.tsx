@@ -10,6 +10,7 @@ import { Footer } from "@/ui/Footer";
 import { Navbar } from "@/ui/Navbar";
 import { StickyBookCta } from "@/ui/StickyBookCta";
 import { BarberProfileProvider } from "@/shared/BarberProfileProvider";
+import { AnalyticsTracker } from "@/shared/AnalyticsTracker";
 
 /**
  * Purpose: Provides the global layout used by the homepage, services page, and booking flow.
@@ -21,6 +22,7 @@ export function AppLayout() {
   return (
     <BarberProfileProvider>
       <div className="site-shell">
+        <AnalyticsTracker />
         <Navbar />
         <div className="site-page-content">
           <Outlet />

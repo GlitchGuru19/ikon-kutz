@@ -40,6 +40,7 @@ import { ScissorsLoader } from "@/ui/ScissorsLoader";
 
 import { BARBER_IDENTITY } from "@/config/barber";
 import { copyText, downloadIcs } from "@/lib/confirmationTools";
+import { track } from "@/lib/analytics";
 
 import type { BookableDay } from "@/lib/bookings";
 import type { Service } from "@/lib/services";
@@ -198,8 +199,15 @@ export function BookingPage() {
    * Why: Our database errors say exactly what went wrong, so we can fix the right choice
    * (e.g. "slot just taken" -> pick another time) instead of leaving them stuck.
    */
+  // Anonymous funnel count: which stage customers reach.
+  useEffect(() => {
+    track("booking_step_reached", { step });
+  }, [step]);
+
   useEffect(() => {
     if (!bookingError) return;
+
+    track("booking_failed", { code: bookingError.code ?? "unknown" });
 
     switch (bookingError.code) {
       // Slot taken, outside hours, or not a valid time -> choose another time.
@@ -353,6 +361,7 @@ export function BookingPage() {
       // Only a saved booking reaches the confirmation screen.
       // On failure the effect above moves the customer to the right stage.
       if (result) {
+        track("booking_confirmed", { service: selectedService.name });
         setStep(5);
       }
 
@@ -383,6 +392,7 @@ export function BookingPage() {
     if (!confirmation) return;
 
     const ok = await copyText(confirmation.reference);
+    if (ok) track("reference_copied", {});
     setCopyState(ok ? "copied" : "failed");
     window.setTimeout(() => setCopyState("idle"), 2500);
   }
@@ -822,9 +832,10 @@ export function BookingPage() {
             <button
               className="button button-outline"
               type="button"
-              onClick={() =>
-                downloadIcs(confirmation, BARBER_IDENTITY.location)
-              }
+              onClick={() => {
+                track("calendar_added", {});
+                downloadIcs(confirmation, BARBER_IDENTITY.location);
+              }}
             >
               <CalendarPlus size={16} strokeWidth={1.9} />
               Add to calendar

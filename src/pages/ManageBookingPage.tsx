@@ -8,6 +8,7 @@ import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, CircleAlert } from "lucide-react";
 
+import { track } from "@/lib/analytics";
 import { BookingError, UNEXPECTED_ERROR_MESSAGE, cancelBooking } from "@/lib/bookings";
 import type { CancelledBooking } from "@/lib/bookings";
 import { formatBookingDate } from "@/data/demoData";
@@ -33,6 +34,7 @@ export function ManageBookingPage() {
     setError("");
     try {
       setDone(await cancelBooking(reference, phone));
+      track("booking_cancelled", {});
     } catch (err) {
       setError(err instanceof BookingError ? err.message : UNEXPECTED_ERROR_MESSAGE);
     } finally {

@@ -5,6 +5,7 @@
  * Output/Returns: A mobile-first hero with booking links, practical business details, and a marked photo placeholder.
  */
 
+import { track } from "@/lib/analytics";
 import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Clock3, MapPin, Star } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -45,7 +46,7 @@ export function HeroSection() {
               Explore services <ArrowRight size={17} strokeWidth={1.9} />
             </Link>
             {whatsappUrl ? (
-              <a className="text-link" href={whatsappUrl} target="_blank" rel="noreferrer">Message on WhatsApp</a>
+              <a className="text-link" href={whatsappUrl} target="_blank" rel="noreferrer" onClick={() => track("contact_clicked", { kind: "whatsapp" })}>Message on WhatsApp</a>
             ) : null}
             {profile.tiktok_url ? (
               <a className="hero-social-link" href={profile.tiktok_url} target="_blank" rel="noreferrer" aria-label="IkonKutz on TikTok">

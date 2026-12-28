@@ -5,6 +5,7 @@
  * Output/Returns: A navy footer with contact details and setup placeholders for the real social profiles.
  */
 
+import { track } from "@/lib/analytics";
 import { Clock3, Instagram, MapPin, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BARBER_IDENTITY, getWhatsAppUrl } from "@/config/barber";
@@ -41,6 +42,7 @@ export function Footer() {
             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${BARBER_IDENTITY.location}, Zambia`)}`}
             target="_blank"
             rel="noreferrer"
+            onClick={() => track("contact_clicked", { kind: "directions" })}
           >
             Get directions
           </a>
@@ -56,7 +58,7 @@ export function Footer() {
         <div className="footer-detail footer-socials">
           <span className="footer-label">Get in touch</span>
           {whatsappUrl ? (
-            <a href={whatsappUrl} target="_blank" rel="noreferrer">
+            <a href={whatsappUrl} target="_blank" rel="noreferrer" onClick={() => track("contact_clicked", { kind: "whatsapp" })}>
               <MessageCircle size={17} strokeWidth={1.8} /> WhatsApp
             </a>
           ) : null}

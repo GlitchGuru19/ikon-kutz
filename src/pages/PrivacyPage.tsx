@@ -39,8 +39,12 @@ const SECTIONS: { title: string; body: string }[] = [
     body: "Photos in our gallery are shown only with the customer's permission, and can be removed on request.",
   },
   {
-    title: "Cookies and tracking",
-    body: "This site does not use advertising cookies or tracking tools. If that changes, this page will be updated first.",
+    title: "Visitor statistics",
+    body: "We use PostHog, a privacy-friendly analytics service, to count visits and see where people drop out of the booking steps, so we can make booking easier. It records which pages are opened and which booking steps are reached. It never receives your name or phone number, does not record your screen or what you type, and is switched off for the barber. It stores a random ID on your device, not an advertising profile. If your browser sends a Do Not Track signal, we respect it.",
+  },
+  {
+    title: "Advertising",
+    body: "We do not use advertising cookies and we do not share your information with advertisers.",
   },
 ];
 
