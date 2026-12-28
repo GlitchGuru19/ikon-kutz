@@ -10,8 +10,16 @@ import { Trash2 } from "lucide-react";
 
 import { AdminGate } from "@/shared/AdminGate";
 import { ScissorsLoader } from "@/ui/ScissorsLoader";
-import { getDaysOff, getWeeklyHours, removeDayOff, saveDayOff, saveWeeklyHours } from "@/lib/schedule";
-import type { DayOff, WeeklyHour } from "@/lib/schedule";
+import {
+  getBookingRules,
+  getDaysOff,
+  getWeeklyHours,
+  removeDayOff,
+  saveBookingRules,
+  saveDayOff,
+  saveWeeklyHours,
+} from "@/lib/schedule";
+import type { BookingRules, DayOff, WeeklyHour } from "@/lib/schedule";
 
 const DAY_NAMES = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
@@ -36,6 +44,49 @@ function TimeSelect({ id, label, value, onChange, disabled }: {
   );
 }
 
+const SLOT_CHOICES = [
+  { value: 30, label: "Every 30 minutes" },
+  { value: 45, label: "Every 45 minutes" },
+  { value: 60, label: "Every hour" },
+  { value: 90, label: "Every 1 hour 30 minutes" },
+];
+const WINDOW_CHOICES = [
+  { value: 7, label: "1 week ahead" },
+  { value: 14, label: "2 weeks ahead" },
+  { value: 21, label: "3 weeks ahead" },
+  { value: 30, label: "1 month ahead" },
+  { value: 60, label: "2 months ahead" },
+  { value: 90, label: "3 months ahead" },
+];
+const NOTICE_CHOICES = [
+  { value: 0, label: "No notice needed" },
+  { value: 30, label: "30 minutes" },
+  { value: 60, label: "1 hour" },
+  { value: 120, label: "2 hours" },
+  { value: 180, label: "3 hours" },
+  { value: 360, label: "6 hours" },
+  { value: 1440, label: "1 day" },
+];
+
+function RuleSelect({ id, label, hint, value, choices, onChange }: {
+  id: string; label: string; hint: string; value: number;
+  choices: { value: number; label: string }[]; onChange: (v: number) => void;
+}) {
+  // Keep an unusual saved value selectable instead of silently changing it.
+  const options = choices.some((c) => c.value === value)
+    ? choices
+    : [...choices, { value, label: `${value} (current)` }];
+  return (
+    <label className="rule-field" htmlFor={id}>
+      <span className="rule-label">{label}</span>
+      <select id={id} value={value} onChange={(e) => onChange(Number(e.target.value))}>
+        {options.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+      </select>
+      <span className="admin-muted rule-hint">{hint}</span>
+    </label>
+  );
+}
+
 function todayKey(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lusaka" }).format(new Date());
 }
@@ -51,6 +102,7 @@ function ScheduleEditor() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [rules, setRules] = useState<BookingRules | null>(null);
 
   const [offDate, setOffDate] = useState("");
   const [offClosed, setOffClosed] = useState(true);
@@ -60,9 +112,10 @@ function ScheduleEditor() {
 
   const load = useCallback(async () => {
     try {
-      const [h, d] = await Promise.all([getWeeklyHours(), getDaysOff()]);
+      const [h, d, r] = await Promise.all([getWeeklyHours(), getDaysOff(), getBookingRules()]);
       setHours(h);
       setDaysOff(d);
+      setRules(r);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not load the schedule.");
     } finally {
@@ -82,6 +135,20 @@ function ScheduleEditor() {
     try {
       await saveWeeklyHours(hours);
       setMessage("Working hours saved. Customers see the change straight away.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not save.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSaveRules() {
+    if (!rules) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      await saveBookingRules(rules);
+      setMessage("Booking rules saved. Customers see the change straight away.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not save.");
     } finally {
@@ -153,6 +220,21 @@ function ScheduleEditor() {
       </button>
 
       {message ? <p className="admin-muted schedule-message" role="status">{message}</p> : null}
+
+      {rules ? (
+        <>
+          <h2 className="admin-subheading">Booking rules</h2>
+          <p className="admin-muted">How customers see your times. Bookings already made are not changed.</p>
+          <div className="rule-grid">
+            <RuleSelect id="rule-slot" label="Start times" hint="Gap between times customers can pick." value={rules.slot_interval_minutes} choices={SLOT_CHOICES} onChange={(v) => setRules({ ...rules, slot_interval_minutes: v })} />
+            <RuleSelect id="rule-window" label="Booking window" hint="How far ahead customers can book." value={rules.booking_window_days} choices={WINDOW_CHOICES} onChange={(v) => setRules({ ...rules, booking_window_days: v })} />
+            <RuleSelect id="rule-notice" label="Minimum notice" hint="Booking closes this long before a time." value={rules.min_notice_minutes} choices={NOTICE_CHOICES} onChange={(v) => setRules({ ...rules, min_notice_minutes: v })} />
+          </div>
+          <button className="button button-primary" type="button" disabled={busy} onClick={() => void handleSaveRules()}>
+            {busy ? "Saving..." : "Save booking rules"}
+          </button>
+        </>
+      ) : null}
 
       <h2 className="admin-subheading">Days off and special days</h2>
       <p className="admin-muted">For holidays or a short day. These override the weekly pattern for that date.</p>

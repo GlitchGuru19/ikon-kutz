@@ -96,3 +96,33 @@ export async function removeDayOff(date: string): Promise<void> {
   const { error } = await supabase.from("schedule_exceptions").delete().eq("exception_date", date);
   if (error) throw new Error("Could not remove that date.");
 }
+
+export interface BookingRules {
+  slot_interval_minutes: number; // gap between start times shown to customers
+  booking_window_days: number; // how many days ahead customers can book (today counts)
+  min_notice_minutes: number; // how soon before a slot booking stops
+}
+
+export async function getBookingRules(): Promise<BookingRules> {
+  const { data, error } = await supabase
+    .from("business_settings")
+    .select("slot_interval_minutes, booking_window_days, min_notice_minutes")
+    .eq("id", true)
+    .single();
+  if (error || !data) throw new Error("Could not load booking rules.");
+  return {
+    slot_interval_minutes: data.slot_interval_minutes as number,
+    booking_window_days: data.booking_window_days as number,
+    min_notice_minutes: data.min_notice_minutes as number,
+  };
+}
+
+export async function saveBookingRules(rules: BookingRules): Promise<void> {
+  const { error } = await supabase
+    .from("business_settings")
+    .update(rules)
+    .eq("id", true)
+    .select("id")
+    .single();
+  if (error) throw new Error("Could not save booking rules.");
+}

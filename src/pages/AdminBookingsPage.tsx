@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { Phone, Plus, RefreshCw } from "lucide-react";
+import { Phone, Plus, RefreshCw, Search } from "lucide-react";
 
 import { AdminGate } from "@/shared/AdminGate";
 import { supabase } from "@/lib/supabase";
@@ -201,9 +201,15 @@ function BookingsList() {
   const [tab, setTab] = useState<Tab>("today");
   const [busyId, setBusyId] = useState("");
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
+  const [search, setSearch] = useState("");
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+
+  // quiet = refresh in the background without showing the loader or clearing the list.
+  const load = useCallback(async (quiet = false) => {
+    if (!quiet) {
+      setLoading(true);
+      setError("");
+    }
 
     const { data, error: loadError } = await supabase
       .from("bookings")
@@ -213,16 +219,33 @@ function BookingsList() {
       .order("starts_at", { ascending: true });
 
     if (loadError) {
-      setError("Could not load bookings. Please try again.");
-      setBookings([]);
+      // A failed background refresh keeps the list on screen and stays silent.
+      if (!quiet) {
+        setError("Could not load bookings. Please try again.");
+        setBookings([]);
+      }
     } else {
       setBookings((data ?? []) as AdminBooking[]);
+      setUpdatedAt(new Date());
     }
-    setLoading(false);
+    if (!quiet) setLoading(false);
   }, []);
 
   useEffect(() => {
     void load();
+  }, [load]);
+
+  // New bookings appear on their own: every minute, and when the barber comes back to this tab.
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") void load(true);
+    };
+    const timer = window.setInterval(refresh, 60_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [load]);
 
   async function changeStatus(booking: AdminBooking, status: BookingStatus) {
@@ -259,23 +282,53 @@ function BookingsList() {
     return { today, upcoming, past };
   }, [bookings, todayKey]);
 
-  const visible = groups[tab];
+  // While searching, look through every booking (all tabs) by name, phone or reference.
+  const query = search.trim().toLowerCase();
+  const digits = query.replace(/\D/g, "");
+  const searching = query.length > 0;
+  const visible = searching
+    ? bookings
+        .filter(
+          (b) =>
+            b.customer_name.toLowerCase().includes(query) ||
+            b.reference.toLowerCase().includes(query) ||
+            (digits.length > 0 && b.customer_phone.replace(/\D/g, "").includes(digits)),
+        )
+        .reverse()
+    : groups[tab];
 
   return (
     <section>
       <div className="admin-title-row">
         <h1>Bookings</h1>
-        <button className="button button-outline" type="button" onClick={() => void load()}>
+        <button className="button button-outline" type="button" onClick={() => void load(true)}>
           <RefreshCw size={16} strokeWidth={1.9} />
           Refresh
         </button>
       </div>
 
+      {updatedAt ? (
+        <p className="admin-muted admin-updated">
+          Updates by itself. Last checked {formatTime(updatedAt.toISOString())}.
+        </p>
+      ) : null}
+
       <StatsRow bookings={bookings} />
 
       <WalkInForm onAdded={load} />
 
-      <div className="admin-tabs" role="tablist" aria-label="Booking period">
+      <label className="admin-search">
+        <Search size={16} strokeWidth={1.9} aria-hidden="true" />
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search name, phone or reference"
+          aria-label="Search bookings"
+        />
+      </label>
+
+      <div className="admin-tabs" role="tablist" aria-label="Booking period" hidden={searching}>
         {(["today", "upcoming", "past"] as Tab[]).map((name) => (
           <button
             key={name}
@@ -296,7 +349,7 @@ function BookingsList() {
       {loading ? (
         <ScissorsLoader label="Loading bookings..." />
       ) : visible.length === 0 ? (
-        <p className="admin-muted">No bookings here.</p>
+        <p className="admin-muted">{searching ? "No bookings match that search." : "No bookings here."}</p>
       ) : (
         <ul className="admin-booking-list">
           {visible.map((b) => {

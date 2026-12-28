@@ -2380,3 +2380,86 @@ svg {
 }
 
 .confirmation-note a { color: var(--blue-dark); font-weight: 700; text-decoration: underline; }
+
+/* ---------- Booking rules (admin schedule) ---------- */
+.rule-grid {
+  display: grid;
+  gap: 14px;
+  margin: 14px 0 18px;
+}
+.rule-field {
+  display: grid;
+  gap: 6px;
+}
+.rule-label {
+  font-weight: 600;
+}
+.rule-field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--line, #d7deea);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+}
+.rule-hint {
+  font-size: 0.85rem;
+}
+@media (min-width: 720px) {
+  .rule-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- Admin bookings: search + auto-refresh note ---------- */
+.admin-updated {
+  margin: -4px 0 12px;
+  font-size: 0.85rem;
+}
+.admin-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  margin: 14px 0 10px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--muted, #5b6b7f);
+}
+.admin-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+.admin-search:focus-within {
+  border-color: #1f4fd8;
+  box-shadow: 0 0 0 3px rgba(31, 79, 216, 0.15);
+}
+
+/* ---------- Something-went-wrong screen ---------- */
+.error-screen {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  padding: 48px 20px;
+  text-align: center;
+}
+.error-screen-inner {
+  display: grid;
+  gap: 14px;
+  max-width: 420px;
+  justify-items: center;
+}
+.error-screen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
