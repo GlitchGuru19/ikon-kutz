@@ -5,7 +5,7 @@
  * Output/Returns: An about section with concise brand copy and two clearly labelled sample statistics.
  */
 
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { Scissors, UserRound } from "lucide-react";
 import { useBarberProfile } from "@/shared/BarberProfileProvider";
 
@@ -19,7 +19,7 @@ export function AboutSection() {
   const { profile } = useBarberProfile();
 
   return (
-    <motion.section
+    <m.section
       className="about-section"
       id="about"
       initial={{ opacity: 0, y: 14 }}
@@ -57,6 +57,6 @@ export function AboutSection() {
           </div>
         ) : null}
       </div>
-    </motion.section>
+    </m.section>
   );
 }

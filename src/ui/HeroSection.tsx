@@ -6,7 +6,7 @@
  */
 
 import { track } from "@/lib/analytics";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { ArrowRight, ArrowUpRight, Clock3, MapPin, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BARBER_IDENTITY, getWhatsAppUrl } from "@/config/barber";
@@ -24,7 +24,7 @@ export function HeroSection() {
   const whatsappUrl = getWhatsAppUrl(profile.whatsapp_phone);
 
   return (
-    <motion.section
+    <m.section
       className="hero-section"
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
@@ -88,6 +88,6 @@ export function HeroSection() {
           <span className="photo-placeholder-note">PHOTO PLACEHOLDER</span>
         </div>
       </div>
-    </motion.section>
+    </m.section>
   );
 }

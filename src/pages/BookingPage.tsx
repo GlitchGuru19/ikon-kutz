@@ -14,7 +14,7 @@ import type {
   ReactElement,
 } from "react";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 
 import {
   ArrowLeft,
@@ -959,7 +959,7 @@ export function BookingPage() {
         <div className="booking-workspace">
           <div className="booking-form-panel">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div
+              <m.div
                 className="booking-step-transition"
                 key={step}
                 initial={{ opacity: 0, y: 10 }}
@@ -1017,7 +1017,7 @@ export function BookingPage() {
                     </div>
                   </form>
                 )}
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
 

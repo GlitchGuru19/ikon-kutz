@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/manrope':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource-variable/newsreader':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@supabase/supabase-js':
         specifier: ^2.120.1
         version: 2.120.1
@@ -295,6 +301,12 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/manrope@6.0.0':
+    resolution: {integrity: sha512-O4giCPekPifcPoOHtKctNVySRelMBhV90JWQr5hWvU/nwRndJ2vl18owMAxeGh4mn2FY2L4+nEyBKLt2wxm9nQ==}
+
+  '@fontsource-variable/newsreader@6.0.2':
+    resolution: {integrity: sha512-J/tEijqr59CT1pYd9BJm9T4//7VwRXf9xJWiJGX+6UNB4NFwPFhygn+LNa39tUslAWvBQKbL4AELk/3fY1NL5w==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1045,6 +1057,10 @@ snapshots:
 
   '@esbuild/win32-x64@0.25.12':
     optional: true
+
+  '@fontsource-variable/manrope@6.0.0': {}
+
+  '@fontsource-variable/newsreader@6.0.2': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

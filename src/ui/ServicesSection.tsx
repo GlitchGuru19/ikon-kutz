@@ -5,7 +5,7 @@
  * Output/Returns: A list of active service rows linking to the booking flow.
  */
 
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { ArrowUpRight, Clock3 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatKwacha } from "@/data/demoData";
@@ -85,7 +85,7 @@ export function ServicesSection({
   const visibleServices = compact ? services.slice(0, 3) : services;
 
   return (
-    <motion.section
+    <m.section
       className="section services-section"
       id="services"
       initial={{ opacity: 0, y: 14 }}
@@ -127,6 +127,6 @@ export function ServicesSection({
           )}
         </div>
       </div>
-    </motion.section>
+    </m.section>
   );
 }

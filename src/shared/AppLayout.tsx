@@ -5,6 +5,7 @@
  * Output/Returns: The shared public site shell with the selected page rendered in its main region.
  */
 
+import { LazyMotion, domAnimation } from "motion/react";
 import { Outlet } from "react-router-dom";
 import { Footer } from "@/ui/Footer";
 import { Navbar } from "@/ui/Navbar";
@@ -20,6 +21,7 @@ import { AnalyticsTracker } from "@/shared/AnalyticsTracker";
  */
 export function AppLayout() {
   return (
+    <LazyMotion features={domAnimation} strict>
     <BarberProfileProvider>
       <div className="site-shell">
         <AnalyticsTracker />
@@ -31,5 +33,6 @@ export function AppLayout() {
         <StickyBookCta />
       </div>
     </BarberProfileProvider>
+    </LazyMotion>
   );
 }

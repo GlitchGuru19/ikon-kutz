@@ -8,7 +8,10 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
 import { router } from "@/router";
+import { hideSplashWhenReady } from "@/lib/splash";
 import "@/styles.css";
 
 // Mounts only the public router. No React Query, analytics, toast service, or backend provider is initialized here.
@@ -17,3 +20,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <RouterProvider router={router} />
   </React.StrictMode>,
 );
+
+// Lift the scissors splash screen once the page is ready (at most about 3 seconds).
+hideSplashWhenReady();
