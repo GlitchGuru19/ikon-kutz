@@ -11,7 +11,7 @@ import { isAdminPath } from "@/config/admin";
 export function StickyBookCta() {
   const { pathname } = useLocation();
 
-  if (pathname.startsWith("/book") || isAdminPath(pathname) || pathname.startsWith("/supabase-test")) {
+  if (pathname.startsWith("/book") || isAdminPath(pathname)) {
     return null;
   }
 

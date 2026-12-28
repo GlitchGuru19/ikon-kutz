@@ -67,12 +67,6 @@ export const router = createBrowserRouter([
         }),
       },
 
-      // Temporary route used to verify Supabase database access.
-      {
-        path: "supabase-test",
-        lazy: async () => ({ Component: (await import("@/pages/SupabaseTestPage")).default }),
-      },
-
       { path: "*", element: <NotFoundPage /> },
     ],
   },

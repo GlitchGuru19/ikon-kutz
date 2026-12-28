@@ -19,12 +19,9 @@ let client: PostHogClient | null = null;
 let loading: Promise<PostHogClient | null> | null = null;
 let optedOut = false;
 
-// Pages that are never tracked (the barber's own tools and the dev test page).
-const IGNORED_PREFIXES = ["/supabase-test"];
-
+// The barber's own pages are never tracked.
 function isIgnoredPath(path: string): boolean {
-  if (isAdminPath(path)) return true;
-  return IGNORED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+  return isAdminPath(path);
 }
 
 /** Loads PostHog the first time it is needed. Resolves to null when disabled. */
