@@ -2468,3 +2468,107 @@ svg {
 .admin-tabs[hidden] {
   display: none;
 }
+
+/* ---------- Money and members (admin) ---------- */
+.money-actions {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+.money-stats .admin-stat strong { font-size: 1.25rem; }
+.money-profit strong { color: #2f6b49; }
+.money-loss strong { color: #a33a3a; }
+.money-split { margin: 6px 0 14px; }
+
+.money-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.money-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.money-row-main { display: grid; gap: 2px; min-width: 0; }
+.money-row-main strong { overflow-wrap: anywhere; }
+.money-row-main small { color: var(--muted); }
+.money-amount { font-weight: 800; white-space: nowrap; }
+.money-amount.is-in { color: #2f6b49; }
+.money-amount.is-out { color: #a33a3a; }
+.money-delete { min-height: 36px; padding: 0 8px; color: var(--muted); }
+
+.member-summary { margin: 14px 0 8px; }
+.member-notice { margin: 10px 0; color: #2f6b49; }
+.member-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.member-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-left: 5px solid #2f6b49;
+  border-radius: 14px;
+  background: var(--surface);
+}
+.member-card.is-due_soon { border-left-color: #c28a1c; }
+.member-card.is-overdue, .member-card.is-unpaid { border-left-color: #a33a3a; }
+.member-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.member-head > div { display: grid; gap: 4px; min-width: 0; }
+.member-facts { margin: 0; font-size: 0.92rem; }
+.member-badge {
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+  background: #e3f1e9;
+  color: #2f6b49;
+}
+.member-badge-due_soon { background: #fbf0d6; color: #7a5410; }
+.member-badge-overdue, .member-badge-unpaid { background: #f7e1e1; color: #8c2f2f; }
+.member-pay { padding-top: 6px; border-top: 1px dashed var(--line); }
+
+/* Badge on a booking that belongs to a monthly member */
+.booking-member {
+  display: inline-block;
+  margin-top: 4px;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: #e3f1e9;
+  color: #2f6b49;
+}
+.booking-member.is-warn { background: #f7e1e1; color: #8c2f2f; }
+.booking-sale {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--blue-soft);
+}
+.booking-sale p { margin: 0; }
+.money-stats .admin-stat:last-child { grid-column: 1 / -1; }
+@media (min-width: 720px) {
+  .money-stats { grid-template-columns: repeat(3, 1fr); }
+  .money-stats .admin-stat:last-child { grid-column: auto; }
+}

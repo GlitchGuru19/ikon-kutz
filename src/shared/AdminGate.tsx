@@ -138,6 +138,8 @@ export function AdminGate({ title, children }: AdminGateProps) {
         <header className="admin-header">
           <nav className="admin-nav" aria-label="Admin sections">
             <NavLink to="/admin" end>Bookings</NavLink>
+            <NavLink to="/admin/money">Money</NavLink>
+            <NavLink to="/admin/members">Members</NavLink>
             <NavLink to="/admin/schedule">Schedule</NavLink>
             <NavLink to="/admin/services">Services</NavLink>
             <NavLink to="/admin/gallery">Gallery</NavLink>

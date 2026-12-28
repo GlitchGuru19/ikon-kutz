@@ -9,6 +9,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Phone, Plus, RefreshCw, Search } from "lucide-react";
+import { addSale, listMembers } from "@/lib/moneyApi";
+import type { Member } from "@/lib/moneyApi";
+import { METHOD_LABEL, coverageFor, coverageLabel, findMember, kwacha } from "@/lib/money";
+import type { Coverage, PayMethod } from "@/lib/money";
 
 import { AdminGate } from "@/shared/AdminGate";
 import { supabase } from "@/lib/supabase";
@@ -84,15 +88,13 @@ function StatsRow({ bookings }: { bookings: AdminBooking[] }) {
   const todayCount = bookings.filter((b) => counts(b) && dayKey(b.starts_at) === today).length;
   const week = bookings.filter((b) => counts(b) && dayKey(b.starts_at) >= today && dayKey(b.starts_at) <= weekEnd);
   const weekIncome = week.reduce((sum, b) => sum + Number(b.price), 0);
-  const monthIncome = bookings
-    .filter((b) => b.status === "completed" && dayKey(b.starts_at).startsWith(monthPrefix))
-    .reduce((sum, b) => sum + Number(b.price), 0);
+  const monthCuts = bookings.filter((b) => b.status === "completed" && dayKey(b.starts_at).startsWith(monthPrefix)).length;
 
   const cards = [
     { label: "Today", value: String(todayCount), hint: "bookings" },
     { label: "Next 7 days", value: String(week.length), hint: "bookings" },
-    { label: "Expected", value: formatKwacha(weekIncome), hint: "next 7 days" },
-    { label: "Earned", value: formatKwacha(monthIncome), hint: "completed this month" },
+    { label: "Expected", value: formatKwacha(weekIncome), hint: "list prices, next 7 days" },
+    { label: "Cuts done", value: String(monthCuts), hint: "this month. See Money for takings" },
   ];
 
   return (
@@ -203,6 +205,14 @@ function BookingsList() {
 
   const [search, setSearch] = useState("");
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [notice, setNotice] = useState("");
+  // The booking whose "record the sale" panel is open, and what is typed in it.
+  const [completingId, setCompletingId] = useState("");
+  const [saleAmount, setSaleAmount] = useState("");
+  const [saleMethod, setSaleMethod] = useState<PayMethod>("cash");
+  const [saleBusy, setSaleBusy] = useState(false);
+  const [saleMessage, setSaleMessage] = useState("");
 
   // quiet = refresh in the background without showing the loader or clearing the list.
   const load = useCallback(async (quiet = false) => {
@@ -211,12 +221,16 @@ function BookingsList() {
       setError("");
     }
 
-    const { data, error: loadError } = await supabase
-      .from("bookings")
-      .select(
-        "id, reference, customer_name, customer_phone, service_name, price, duration_minutes, starts_at, ends_at, status",
-      )
-      .order("starts_at", { ascending: true });
+    const [{ data, error: loadError }, memberList] = await Promise.all([
+      supabase
+        .from("bookings")
+        .select(
+          "id, reference, customer_name, customer_phone, service_name, price, duration_minutes, starts_at, ends_at, status",
+        )
+        .order("starts_at", { ascending: true }),
+      listMembers().catch(() => [] as Member[]),
+    ]);
+    setMembers(memberList);
 
     if (loadError) {
       // A failed background refresh keeps the list on screen and stays silent.
@@ -254,7 +268,7 @@ function BookingsList() {
       const ok = window.confirm(
         `Cancel ${booking.customer_name}'s booking on ${formatDay(booking.starts_at)} at ${formatTime(booking.starts_at)}? The time will become free again.`,
       );
-      if (!ok) return;
+      if (!ok) return false;
     }
 
     setBusyId(booking.id);
@@ -266,11 +280,60 @@ function BookingsList() {
 
     if (updateError) {
       setError("Could not update that booking.");
-      return;
+      return false;
     }
     setBookings((current) =>
       current.map((b) => (b.id === booking.id ? { ...b, status } : b)),
     );
+    return true;
+  }
+
+  /** Done on a member's covered cut needs no sale (they prepaid). Anything else offers to record one. */
+  async function startDone(booking: AdminBooking, coverage: Coverage | null) {
+    setNotice("");
+    if (coverage?.kind === "covered") {
+      if (await changeStatus(booking, "completed")) {
+        setNotice(`${booking.customer_name}: member cut done. No sale needed, it is covered by their plan.`);
+      }
+      return;
+    }
+    setCompletingId(booking.id);
+    setSaleAmount(String(Number(booking.price)));
+    setSaleMethod("cash");
+    setSaleMessage(
+      coverage?.kind === "no_cuts"
+        ? "This member has used all their cuts, so charge this one."
+        : coverage
+          ? "Their plan is not paid for this date. Collect payment, or record this cut as a sale."
+          : "",
+    );
+  }
+
+  async function finishDone(booking: AdminBooking, recordSale: boolean) {
+    const amount = Number(saleAmount.replace(/,/g, ""));
+    if (recordSale && (!Number.isFinite(amount) || amount <= 0)) {
+      setSaleMessage("Enter the amount received.");
+      return;
+    }
+    setSaleBusy(true);
+    const done = await changeStatus(booking, "completed");
+    if (done && recordSale) {
+      try {
+        await addSale({
+          amount,
+          method: saleMethod,
+          description: `${booking.service_name}: ${booking.customer_name}`,
+          bookingId: booking.id,
+        });
+        setNotice(`Done. Recorded ${kwacha(amount)} from ${booking.customer_name}.`);
+      } catch (err) {
+        setError(`Marked Done, but the sale was not saved: ${err instanceof Error ? err.message : "try again"}. Add it on the Money page.`);
+      }
+    } else if (done) {
+      setNotice("Marked Done. No sale recorded.");
+    }
+    setSaleBusy(false);
+    if (done) setCompletingId("");
   }
 
   const todayKey = dayKey(new Date().toISOString());
@@ -345,6 +408,7 @@ function BookingsList() {
       </div>
 
       {error ? <p className="field-error" role="alert">{error}</p> : null}
+      {notice ? <p className="admin-muted member-notice" role="status">{notice}</p> : null}
 
       {loading ? (
         <ScissorsLoader label="Loading bookings..." />
@@ -355,6 +419,8 @@ function BookingsList() {
           {visible.map((b) => {
             const inactive = b.status === "cancelled";
             const canAct = b.status === "confirmed" || b.status === "pending";
+            const member = counts(b) ? findMember(members, b.customer_phone) : undefined;
+            const coverage: Coverage | null = member ? coverageFor(member, b, bookings) : null;
 
             return (
               <li className={`admin-booking${inactive ? " is-cancelled" : ""}`} key={b.id}>
@@ -374,6 +440,11 @@ function BookingsList() {
                     {" · "}
                     {b.reference}
                   </small>
+                  {coverage ? (
+                    <span className={`booking-member${coverage.kind === "covered" ? "" : " is-warn"}`}>
+                      {coverageLabel(coverage)}
+                    </span>
+                  ) : null}
                 </div>
 
                 <div className="admin-booking-side">
@@ -387,7 +458,7 @@ function BookingsList() {
                         type="button"
                         className="button button-outline"
                         disabled={busyId === b.id}
-                        onClick={() => void changeStatus(b, "completed")}
+                        onClick={() => void startDone(b, coverage)}
                       >
                         Done
                       </button>
@@ -410,6 +481,36 @@ function BookingsList() {
                     </div>
                   ) : null}
                 </div>
+
+                {completingId === b.id ? (
+                  <div className="booking-sale">
+                    <p><strong>Record the sale?</strong></p>
+                    <div className="admin-service-numbers">
+                      <label className="booking-field" htmlFor={`sale-amt-${b.id}`}>
+                        <span>Amount (K)</span>
+                        <input id={`sale-amt-${b.id}`} inputMode="decimal" value={saleAmount} onChange={(e) => setSaleAmount(e.target.value)} />
+                      </label>
+                      <label className="booking-field" htmlFor={`sale-how-${b.id}`}>
+                        <span>Paid by</span>
+                        <select id={`sale-how-${b.id}`} className="admin-select" value={saleMethod} onChange={(e) => setSaleMethod(e.target.value as PayMethod)}>
+                          {(Object.keys(METHOD_LABEL) as PayMethod[]).map((m) => <option key={m} value={m}>{METHOD_LABEL[m]}</option>)}
+                        </select>
+                      </label>
+                    </div>
+                    {saleMessage ? <p className="admin-muted" role="status">{saleMessage}</p> : null}
+                    <div className="admin-actions">
+                      <button type="button" className="button button-primary" disabled={saleBusy} onClick={() => void finishDone(b, true)}>
+                        Save sale and mark Done
+                      </button>
+                      <button type="button" className="button button-outline" disabled={saleBusy} onClick={() => void finishDone(b, false)}>
+                        Done, no sale
+                      </button>
+                      <button type="button" className="button button-text" disabled={saleBusy} onClick={() => setCompletingId("")}>
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
               </li>
             );
           })}

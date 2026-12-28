@@ -16,7 +16,7 @@ import { useBarberProfile } from "@/shared/BarberProfileProvider";
 const SECTIONS: { title: string; body: string }[] = [
   {
     title: "What we collect",
-    body: "When you book, we collect your name, your phone number, and the service, date and time you chose. We do not ask for your email, address or payment details.",
+    body: "When you book, we collect your name, your phone number, and the service, date and time you chose. We do not ask for your email, address or card details. If you join a monthly plan, the barber also keeps a record of your plan and when you paid for it. The website itself never takes payments.",
   },
   {
     title: "Why we collect it",
