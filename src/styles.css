@@ -2463,3 +2463,8 @@ svg {
   gap: 10px;
   justify-content: center;
 }
+
+/* The hidden attribute must win over component display rules (e.g. tabs hidden while searching). */
+.admin-tabs[hidden] {
+  display: none;
+}
