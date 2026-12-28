@@ -11,7 +11,7 @@ import type { FormEvent } from "react";
 import { Phone, Plus, RefreshCw, Search } from "lucide-react";
 import { addSale, listMembers } from "@/lib/moneyApi";
 import type { Member } from "@/lib/moneyApi";
-import { METHOD_LABEL, coverageFor, coverageLabel, findMember, kwacha } from "@/lib/money";
+import { METHOD_LABEL, coverageFor, coverageLabel, findMember, kwacha, phoneKey, searchDigits } from "@/lib/money";
 import type { Coverage, PayMethod } from "@/lib/money";
 
 import { AdminGate } from "@/shared/AdminGate";
@@ -347,7 +347,7 @@ function BookingsList() {
 
   // While searching, look through every booking (all tabs) by name, phone or reference.
   const query = search.trim().toLowerCase();
-  const digits = query.replace(/\D/g, "");
+  const digits = searchDigits(query);
   const searching = query.length > 0;
   const visible = searching
     ? bookings
@@ -355,7 +355,7 @@ function BookingsList() {
           (b) =>
             b.customer_name.toLowerCase().includes(query) ||
             b.reference.toLowerCase().includes(query) ||
-            (digits.length > 0 && b.customer_phone.replace(/\D/g, "").includes(digits)),
+            (digits.length > 0 && phoneKey(b.customer_phone).includes(digits)),
         )
         .reverse()
     : groups[tab];

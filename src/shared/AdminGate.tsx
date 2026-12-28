@@ -150,6 +150,7 @@ export function AdminGate({ title, children }: AdminGateProps) {
             <NavLink to={adminPath()} end>Bookings</NavLink>
             <NavLink to={adminPath("money")}>Money</NavLink>
             <NavLink to={adminPath("members")}>Members</NavLink>
+            <NavLink to={adminPath("customers")}>Customers</NavLink>
             <NavLink to={adminPath("schedule")}>Schedule</NavLink>
             <NavLink to={adminPath("services")}>Services</NavLink>
             <NavLink to={adminPath("gallery")}>Gallery</NavLink>

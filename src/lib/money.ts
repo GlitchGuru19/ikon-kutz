@@ -85,6 +85,14 @@ export function phoneKey(phone: string): string {
   return phone.replace(/\D/g, "").slice(-9);
 }
 
+/**
+ * What to search for when someone types part of a phone number. Drops a leading 0 or 260 so that
+ * "0971 11" finds a number stored as "+260971112222" (and the other way round).
+ */
+export function searchDigits(input: string): string {
+  return input.replace(/\D/g, "").replace(/^(260|0)/, "");
+}
+
 /** Same cleaning the booking form uses: digits only, keeping a leading "+". */
 export function cleanPhone(input: string): string {
   const digits = input.replace(/\D/g, "");

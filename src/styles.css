@@ -2573,3 +2573,4 @@ svg {
   .money-stats .admin-stat:last-child { grid-column: auto; }
 }
 .money-export { margin-top: 4px; }
+.customer-warn { color: #8c2f2f; font-weight: 700; }
