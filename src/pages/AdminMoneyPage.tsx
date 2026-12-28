@@ -7,10 +7,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { Download, Minus, Plus, Trash2 } from "lucide-react";
 
 import { AdminGate } from "@/shared/AdminGate";
 import { ScissorsLoader } from "@/ui/ScissorsLoader";
+import { downloadCsv, toCsv } from "@/lib/csv";
 import { addExpense, addSale, deleteExpense, deleteSale, listExpenses, listSales } from "@/lib/moneyApi";
 import type { Expense, Sale } from "@/lib/moneyApi";
 import {
@@ -244,6 +245,16 @@ function MoneyView() {
     return [...saleRows, ...expenseRows].sort((a, b) => b.sortKey.localeCompare(a.sortKey));
   }, [sales, expenses, period, today]);
 
+  /** Saves the rows on screen (this period) as a spreadsheet file. */
+  function exportCsv() {
+    const label = PERIODS.find((p) => p.key === period)?.label ?? period;
+    const csv = toCsv(
+      ["Date", "Type", "Description", "Detail", "Amount (K)"],
+      [...rows].reverse().map((r) => [r.day, r.type === "sale" ? "Sale" : "Expense", r.title, r.detail, r.type === "sale" ? r.amount : -r.amount]),
+    );
+    downloadCsv(`ikonkutz-money-${label.toLowerCase().replace(/\s+/g, "-")}-${today}.csv`, csv);
+  }
+
   async function remove(row: Row) {
     const what = row.type === "sale" ? "sale" : "expense";
     if (!window.confirm(`Delete this ${what} (${row.title}, ${kwacha(row.amount)})? Use this only to fix a mistake.`)) return;
@@ -301,6 +312,10 @@ function MoneyView() {
       {rows.length === 0 ? (
         <p className="admin-muted">Nothing recorded for this period yet.</p>
       ) : (
+        <>
+        <button className="button button-outline money-export" type="button" onClick={exportCsv}>
+          <Download size={16} strokeWidth={1.9} /> Download as spreadsheet (CSV)
+        </button>
         <ul className="money-list">
           {rows.map((row) => (
             <li className="money-row" key={`${row.type}-${row.id}`}>
@@ -317,6 +332,7 @@ function MoneyView() {
             </li>
           ))}
         </ul>
+        </>
       )}
     </section>
   );

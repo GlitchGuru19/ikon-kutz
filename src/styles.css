@@ -2572,3 +2572,4 @@ svg {
   .money-stats { grid-template-columns: repeat(3, 1fr); }
   .money-stats .admin-stat:last-child { grid-column: auto; }
 }
+.money-export { margin-top: 4px; }
