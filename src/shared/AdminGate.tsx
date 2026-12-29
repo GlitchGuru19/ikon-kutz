@@ -16,6 +16,8 @@ import { supabase } from "@/lib/supabase";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { adminPath } from "@/config/admin";
 
+const RESET_COOLDOWN_SECONDS = 60;
+
 interface AdminGateProps {
   title: string;
   children: ReactNode;
@@ -30,6 +32,9 @@ export function AdminGate({ title, children }: AdminGateProps) {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [forgot, setForgot] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+  const [lastReset, setLastReset] = useState(0);
 
   // Tells search engines never to list admin pages (without naming the private address in robots.txt).
   useEffect(() => {
@@ -65,6 +70,26 @@ export function AdminGate({ title, children }: AdminGateProps) {
     if (error) setMessage("Sign-in failed. Check your email and password.");
   }
 
+  // Sends the reset email. The answer is always the same so nobody can learn which emails are admins.
+  async function handleForgot(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+
+    const waited = (Date.now() - lastReset) / 1000;
+    if (waited < RESET_COOLDOWN_SECONDS) {
+      setMessage(`Please wait ${Math.ceil(RESET_COOLDOWN_SECONDS - waited)} seconds before asking again.`);
+      return;
+    }
+
+    setBusy(true);
+    setLastReset(Date.now());
+    await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}${adminPath("reset-password")}`,
+    });
+    setBusy(false);
+    setResetSent(true);
+  }
+
   async function handleSignOut() {
     await supabase.auth.signOut();
   }
@@ -74,6 +99,42 @@ export function AdminGate({ title, children }: AdminGateProps) {
       <main className="page-main admin-page">
         <div className="container admin-container">
           <p className="booking-helper-text">Checking your login...</p>
+        </div>
+      </main>
+    );
+  }
+
+  // Not signed in: forgot-password form.
+  if (!session && forgot) {
+    return (
+      <main className="page-main admin-page">
+        <div className="container admin-container admin-narrow">
+          <span className="section-kicker">ADMIN</span>
+          <h1>Reset password</h1>
+          <p className="admin-muted">Enter your admin email and we will send you a reset link.</p>
+
+          <form className="booking-fields" onSubmit={handleForgot}>
+            <label className="booking-field" htmlFor="admin-forgot-email">
+              <span>Email</span>
+              <input id="admin-forgot-email" type="email" autoComplete="email" value={email}
+                onChange={(e) => setEmail(e.currentTarget.value)} required />
+            </label>
+
+            {message ? <p className="field-error" role="alert">{message}</p> : null}
+            {resetSent ? (
+              <p className="field-help" role="status">
+                If that email has an admin account, a reset link is on its way. Check your inbox and spam folder.
+              </p>
+            ) : null}
+
+            <button className="button button-primary" type="submit" disabled={busy}>
+              {busy ? "Sending..." : "Send reset link"}
+            </button>
+            <button className="button button-text" type="button"
+              onClick={() => { setForgot(false); setResetSent(false); setMessage(""); }}>
+              Back to sign in
+            </button>
+          </form>
         </div>
       </main>
     );
@@ -118,6 +179,10 @@ export function AdminGate({ title, children }: AdminGateProps) {
             <button className="button button-primary" type="submit" disabled={busy}>
               {busy ? "Signing in..." : "Sign in"}
             </button>
+            <button className="button button-text" type="button"
+              onClick={() => { setForgot(true); setMessage(""); }}>
+              Forgot password?
+            </button>
           </form>
         </div>
       </main>
@@ -155,6 +220,7 @@ export function AdminGate({ title, children }: AdminGateProps) {
             <NavLink to={adminPath("services")}>Services</NavLink>
             <NavLink to={adminPath("gallery")}>Gallery</NavLink>
             <NavLink to={adminPath("profile")}>Profile</NavLink>
+            <NavLink to={adminPath("account")}>Account</NavLink>
           </nav>
           <div className="admin-header-actions">
             <Link className="button button-text" to="/">View site</Link>

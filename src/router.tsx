@@ -70,6 +70,16 @@ export const router = createBrowserRouter([
           Component: (await import("@/pages/BarberProfileSettingsPage")).BarberProfileSettingsPage,
         }),
       },
+      {
+        path: `${ADMIN_BASE}/account`,
+        lazy: async () => ({ Component: (await import("@/pages/AdminAccountPage")).AdminAccountPage }),
+      },
+      {
+        path: `${ADMIN_BASE}/reset-password`,
+        lazy: async () => ({
+          Component: (await import("@/pages/AdminResetPasswordPage")).AdminResetPasswordPage,
+        }),
+      },
 
       { path: "*", element: <NotFoundPage /> },
     ],
