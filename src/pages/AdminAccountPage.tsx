@@ -45,6 +45,11 @@ function AccountContent() {
     setBusy(false);
     if (updateError) return setError("Could not change the password. Please try again.");
 
+    // Clears the "please change your temporary password" reminder.
+    if (session?.user.user_metadata?.must_change_password) {
+      await supabase.auth.updateUser({ data: { must_change_password: false } });
+    }
+
     setCurrent("");
     setNext("");
     setConfirm("");
@@ -57,6 +62,10 @@ function AccountContent() {
       <p className="admin-muted">
         Signed in as <strong>{email}</strong> ({role})
       </p>
+
+      {session?.user.user_metadata?.must_change_password && !done ? (
+        <p className="field-help" role="status">You are using a temporary password. Please choose your own below.</p>
+      ) : null}
 
       <h2>Change password</h2>
       <form className="booking-fields" onSubmit={handleSubmit}>

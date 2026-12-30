@@ -75,6 +75,10 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import("@/pages/AdminAccountPage")).AdminAccountPage }),
       },
       {
+        path: `${ADMIN_BASE}/admins`,
+        lazy: async () => ({ Component: (await import("@/pages/AdminAdminsPage")).AdminAdminsPage }),
+      },
+      {
         path: `${ADMIN_BASE}/reset-password`,
         lazy: async () => ({
           Component: (await import("@/pages/AdminResetPasswordPage")).AdminResetPasswordPage,

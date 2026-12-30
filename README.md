@@ -39,3 +39,11 @@ This is an extra layer only; sign-in and the database rules are what protect the
 4. Deploy. Every push to `main` redeploys automatically.
 5. In Supabase > Authentication > URL Configuration, set the Site URL to the live address and add `https://<live address>/**` to Redirect URLs (needed for forgot password).
 6. `public/_headers` adds basic security headers and long caching for built files.
+
+## Managing admin logins (super admin only)
+
+Sign in as the super admin and open **Admins** in the admin menu. Add an email and a temporary
+password; the barber changes it on his **Account** page. The page talks to the `admin-users`
+Supabase Edge Function (`supabase/functions/admin-users`), which holds the secret key on the
+server and refuses anyone who is not a super admin. Redeploy it from the Supabase dashboard or
+CLI if you change that file.

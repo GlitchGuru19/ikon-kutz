@@ -220,6 +220,7 @@ export function AdminGate({ title, children }: AdminGateProps) {
             <NavLink to={adminPath("services")}>Services</NavLink>
             <NavLink to={adminPath("gallery")}>Gallery</NavLink>
             <NavLink to={adminPath("profile")}>Profile</NavLink>
+            {role === "superadmin" ? <NavLink to={adminPath("admins")}>Admins</NavLink> : null}
             <NavLink to={adminPath("account")}>Account</NavLink>
           </nav>
           <div className="admin-header-actions">
@@ -229,6 +230,12 @@ export function AdminGate({ title, children }: AdminGateProps) {
             </button>
           </div>
         </header>
+
+        {session.user.user_metadata?.must_change_password ? (
+          <p className="admin-banner" role="status">
+            You are using a temporary password. <Link to={adminPath("account")}>Change it now</Link>.
+          </p>
+        ) : null}
 
         {children}
       </div>
