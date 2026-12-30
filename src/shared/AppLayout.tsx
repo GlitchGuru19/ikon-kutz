@@ -8,6 +8,7 @@
 import { LazyMotion, domAnimation } from "motion/react";
 import { Outlet } from "react-router-dom";
 import { Footer } from "@/ui/Footer";
+import { InstallCard } from "@/ui/InstallCard";
 import { Navbar } from "@/ui/Navbar";
 import { StickyBookCta } from "@/ui/StickyBookCta";
 import { BarberProfileProvider } from "@/shared/BarberProfileProvider";
@@ -29,6 +30,7 @@ export function AppLayout() {
         <div className="site-page-content">
           <Outlet />
         </div>
+        <InstallCard />
         <Footer />
         <StickyBookCta />
       </div>

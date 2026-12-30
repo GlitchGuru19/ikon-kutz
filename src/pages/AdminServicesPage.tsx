@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { ImagePlus, X } from "lucide-react";
+import { Download, ImagePlus, Share2, X } from "lucide-react";
 
 import { AdminGate } from "@/shared/AdminGate";
 import { ScissorsLoader } from "@/ui/ScissorsLoader";
@@ -20,6 +20,7 @@ import {
 } from "@/lib/serviceImages";
 import type { ServiceImage } from "@/lib/serviceImages";
 import type { Service } from "@/lib/services";
+import { MAX_CARD_SERVICES, cardServices, makePriceCard } from "@/lib/priceCard";
 
 interface Draft {
   name: string;
@@ -182,7 +183,36 @@ function ServicesEditor() {
     }
   }
 
+  const [cardBusy, setCardBusy] = useState(false);
+
+  /** Draws the price picture, then opens the phone's share sheet (or downloads it where sharing is missing). */
+  async function handleShareCard(mode: "share" | "download") {
+    setCardBusy(true);
+    try {
+      const blob = await makePriceCard(services, window.location.host);
+      const file = new File([blob], "IkonKutz-price-list.png", { type: "image/png" });
+      if (mode === "share" && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: "IkonKutz price list" });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = file.name;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+    } catch (error) {
+      // Closing the share sheet is not an error.
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        setMessage(error instanceof Error ? error.message : "Could not make the price card.");
+      }
+    } finally {
+      setCardBusy(false);
+    }
+  }
+
   if (loading) return <ScissorsLoader label="Loading services..." />;
+  const onCard = cardServices(services).length;
 
   return (
     <section>
@@ -192,6 +222,20 @@ function ServicesEditor() {
       </p>
 
       {message ? <p className="admin-muted" role="status">{message}</p> : null}
+
+      <h2 className="admin-subheading">Price list picture</h2>
+      <p className="admin-muted">
+        Makes a picture of your active services and prices, ready for a WhatsApp status or TikTok story.
+        It shows up to {MAX_CARD_SERVICES} services, cheapest first{onCard ? ` (${onCard} right now)` : ""}.
+      </p>
+      <div className="admin-row-actions">
+        <button className="button button-primary" type="button" disabled={cardBusy || onCard === 0} onClick={() => void handleShareCard("share")}>
+          <Share2 size={17} /> {cardBusy ? "Making..." : "Share price list"}
+        </button>
+        <button className="button button-outline" type="button" disabled={cardBusy || onCard === 0} onClick={() => void handleShareCard("download")}>
+          <Download size={17} /> Save picture
+        </button>
+      </div>
 
       <h2 className="admin-subheading">Add a service</h2>
       <form className="booking-fields gallery-form" onSubmit={handleCreate}>
