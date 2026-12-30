@@ -53,7 +53,9 @@ function load(): Promise<PostHogClient | null> {
           disable_conversations: true,
           advanced_disable_flags: true,
           // Last line of defence: nothing leaves the browser while an admin page is open.
-          before_send: (event) => (isIgnoredPath(window.location.pathname) ? null : event),
+          // Also drops PostHog's own "$opt_in" marker, which would otherwise carry the admin address.
+          before_send: (event) =>
+            optedOut || isIgnoredPath(window.location.pathname) || event?.event === "$opt_in" ? null : event,
         });
         // Session replay records the whole screen and the page address. It is never wanted here, even if it
         // gets switched on in the PostHog dashboard, so it is stopped as soon as PostHog starts.
@@ -68,11 +70,9 @@ function load(): Promise<PostHogClient | null> {
 
 /** Stops (or resumes) tracking for this browser. Used for the signed-in barber. */
 export function setTrackingOptOut(value: boolean): void {
+  // Our own flag is the only switch. PostHog's opt_in_capturing() sends an "$opt_in" event of its own,
+  // which would reveal the private admin address whenever a page re-checks the sign-in.
   optedOut = value;
-  if (client) {
-    if (value) client.opt_out_capturing();
-    else client.opt_in_capturing();
-  }
 }
 
 /** Records a page view. Called when the route changes. */
