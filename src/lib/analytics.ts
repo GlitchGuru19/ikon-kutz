@@ -42,7 +42,22 @@ function load(): Promise<PostHogClient | null> {
           person_profiles: "identified_only",
           persistence: "localStorage",
           respect_dnt: true,
+          // PostHog can switch extra recorders on from its dashboard settings. None of them are wanted,
+          // because each one records the page address and would reveal the private admin path.
+          enable_heatmaps: false,
+          capture_dead_clicks: false,
+          capture_performance: false,
+          capture_exceptions: false,
+          disable_surveys: true,
+          disable_web_experiments: true,
+          disable_conversations: true,
+          advanced_disable_flags: true,
+          // Last line of defence: nothing leaves the browser while an admin page is open.
+          before_send: (event) => (isIgnoredPath(window.location.pathname) ? null : event),
         });
+        // Session replay records the whole screen and the page address. It is never wanted here, even if it
+        // gets switched on in the PostHog dashboard, so it is stopped as soon as PostHog starts.
+        posthog.stopSessionRecording();
         client = posthog;
         return posthog;
       })
@@ -62,6 +77,8 @@ export function setTrackingOptOut(value: boolean): void {
 
 /** Records a page view. Called when the route changes. */
 export function trackPageView(path: string): void {
+  // Entering an admin page: make sure nothing is being recorded from here on.
+  if (client && isIgnoredPath(path)) client.stopSessionRecording();
   if (!KEY || optedOut || isIgnoredPath(path)) return;
   void load().then((ph) => {
     if (ph && !optedOut) ph.capture("$pageview", { $current_url: window.location.href });
