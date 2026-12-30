@@ -3,7 +3,7 @@
  * Why: A home-screen icon makes rebooking one tap, but each browser does it differently:
  *  - Chrome (Android): one "Add" button.
  *  - Samsung Internet: its own installer is blocked by Google Play Protect ("unsafe app"),
- *    so we never offer the button there and point people to Chrome instead.
+ *    so we never offer the button there and suggest a plain bookmark (star) instead.
  *  - iPhone/iPad: no button exists, so we show the three steps.
  *  - WhatsApp / TikTok / Instagram / Facebook in-app browsers cannot install at all, so we
  *    ask people to open the page in their normal browser first.
@@ -118,7 +118,7 @@ export function InstallCard() {
           </ol>
         ) : null}
         {kind === "samsung" ? (
-          <span>Open this page in <strong>Chrome</strong> to add it to your home screen.</span>
+          <span>Tap the <strong>☆ star</strong> at the top to bookmark IkonKutz, so it is one tap away next time.</span>
         ) : null}
         {kind === "inapp" ? (
           <span>Open this page in your browser (Chrome or Safari) from the <strong>⋮</strong> or share menu, then add it to your home screen.</span>
@@ -127,7 +127,7 @@ export function InstallCard() {
       {canInstallHere ? (
         <button className="button button-primary" type="button" onClick={install}>Add</button>
       ) : null}
-      {kind === "samsung" || kind === "inapp" ? (
+      {kind === "inapp" ? (
         <button className="button button-outline install-copy" type="button" onClick={copyLink}>
           {copied ? <><Check size={16} /> Copied</> : <><Copy size={16} /> Copy link</>}
         </button>
