@@ -4,10 +4,12 @@
  * the common case where an old open tab asks for a page file that has since been replaced.
  */
 
+import { useEffect } from "react";
 import { Link, useRouteError } from "react-router-dom";
 import { Home, RotateCw } from "lucide-react";
 
 import { usePageMeta } from "@/lib/usePageMeta";
+import { reportError } from "@/lib/errorReporting";
 
 export function RouteErrorPage() {
   const error = useRouteError();
@@ -15,6 +17,11 @@ export function RouteErrorPage() {
 
   // Developers can still see the cause in the browser console.
   console.error(error);
+
+  // Tells the owner (through Sentry, when switched on) that a visitor saw this screen.
+  useEffect(() => {
+    reportError(error);
+  }, [error]);
 
   return (
     <main className="error-screen">

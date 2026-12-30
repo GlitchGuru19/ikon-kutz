@@ -43,6 +43,10 @@ const SECTIONS: { title: string; body: string }[] = [
     body: "We use PostHog, a privacy-friendly analytics service, to count visits and see where people drop out of the booking steps, so we can make booking easier. It records which pages are opened and which booking steps are reached. It never receives your name or phone number, does not record your screen or what you type, and is switched off for the barber. It stores a random ID on your device, not an advertising profile. If your browser sends a Do Not Track signal, we respect it.",
   },
   {
+    title: "Error reports",
+    body: "If the website crashes, a short technical report (what broke, your browser type and the page) is sent to Sentry so we can fix it. It does not include your name, phone number or what you typed, and it does not record your screen.",
+  },
+  {
     title: "Advertising",
     body: "We do not use advertising cookies and we do not share your information with advertisers.",
   },
