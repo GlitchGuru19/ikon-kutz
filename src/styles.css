@@ -2590,3 +2590,6 @@ svg {
 .install-card-text span { color: var(--text); }
 .install-share { vertical-align: -2px; }
 .install-close { display: grid; place-items: center; width: 36px; height: 36px; border: 0; background: transparent; color: var(--muted); border-radius: 50%; cursor: pointer; }
+.install-card { flex-wrap: wrap; }
+.install-steps { margin: 0.25rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.2rem; color: var(--text); }
+.install-copy { min-height: 40px; padding-inline: 0.9rem; }
