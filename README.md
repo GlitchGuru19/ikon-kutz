@@ -30,3 +30,12 @@ This is an extra layer only; sign-in and the database rules are what protect the
 - **Forgot password:** the sign-in page has a "Forgot password?" link that emails a reset link to the admin's own email. The link opens `<admin path>/reset-password`.
 - **Supabase setting required:** Authentication > URL Configuration > Redirect URLs must include your site address with `/**` on the end (for local testing `http://localhost:5173/**`; later your live address).
 - Supabase's built-in email is rate-limited and may land in spam. Connecting a custom sender (such as Resend with a verified domain) under Authentication > SMTP fixes this without code changes.
+
+## Hosting on Cloudflare Pages (free)
+
+1. Cloudflare dashboard > Workers & Pages > Create > Pages > Connect to Git > pick this repo.
+2. Build command `pnpm build`, output directory `dist`. The Node version comes from `.node-version`.
+3. Add these environment variables (same values as `.env.local`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_ADMIN_PATH`, `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`. Never add a Supabase secret or service-role key.
+4. Deploy. Every push to `main` redeploys automatically.
+5. In Supabase > Authentication > URL Configuration, set the Site URL to the live address and add `https://<live address>/**` to Redirect URLs (needed for forgot password).
+6. `public/_headers` adds basic security headers and long caching for built files.
