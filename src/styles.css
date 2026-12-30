@@ -2581,3 +2581,5 @@ svg {
 .admin-row-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .admin-banner { margin: 0 0 1rem; padding: 0.7rem 0.9rem; border-radius: 12px; background: var(--blue-soft); color: var(--navy); }
 .admin-banner a { text-decoration: underline; font-weight: 600; }
+.role-badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: var(--blue-soft); color: var(--navy); }
+.role-badge-super { background: var(--navy); color: #fff; }

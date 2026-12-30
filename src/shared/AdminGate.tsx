@@ -224,6 +224,9 @@ export function AdminGate({ title, children }: AdminGateProps) {
             <NavLink to={adminPath("account")}>Account</NavLink>
           </nav>
           <div className="admin-header-actions">
+            <span className={`role-badge${role === "superadmin" ? " role-badge-super" : ""}`}>
+              {role === "superadmin" ? "Superadmin" : "Admin"}
+            </span>
             <Link className="button button-text" to="/">View site</Link>
             <button className="button button-text" type="button" onClick={handleSignOut}>
               Sign out

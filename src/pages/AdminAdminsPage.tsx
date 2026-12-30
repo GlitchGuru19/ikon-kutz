@@ -108,7 +108,7 @@ function AdminsContent() {
               <div>
                 <strong>{user.email}</strong>
                 <div className="admin-muted">
-                  {user.role === "superadmin" ? "Super admin" : "Admin"}
+                  {user.role === "superadmin" ? "Superadmin" : "Admin"}
                   {user.mustChange ? " · has not changed the temporary password yet" : ""}
                   {user.lastSignIn ? ` · last sign-in ${new Date(user.lastSignIn).toLocaleDateString()}` : " · never signed in"}
                 </div>

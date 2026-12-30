@@ -16,7 +16,7 @@ import { validateNewPassword } from "@/lib/passwords";
 function AccountContent() {
   const { session } = useAdminSession();
   const email = session?.user.email ?? "";
-  const role = session?.user.app_metadata?.role === "superadmin" ? "Super admin" : "Admin";
+  const role = session?.user.app_metadata?.role === "superadmin" ? "Superadmin" : "Admin";
 
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
