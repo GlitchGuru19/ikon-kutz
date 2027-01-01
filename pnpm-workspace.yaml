@@ -1,2 +1,5 @@
 allowBuilds:
+  core-js: false
   esbuild: false
+minimumReleaseAgeExclude:
+  - '@fontsource-variable/newsreader@6.0.2'
